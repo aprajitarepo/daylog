@@ -2,8 +2,33 @@
 
 from __future__ import annotations
 
+from datetime import date, timedelta
 
 from daylog.models import Entry
+
+
+def last_workday(day: date) -> date:
+    """The most recent day someone would actually have logged work for, as of
+    `day`. On a Monday, "yesterday" is Friday, not Sunday -- weekends aren't
+    workdays, so a plain `day - 1` walks a Monday standup/morning-brief into
+    an empty Sunday log instead of the work that actually happened before
+    the weekend. Same reasoning applies on Sunday itself: `day - 1` lands on
+    Saturday, still not a workday, so that also resolves back to Friday."""
+    if day.weekday() == 0:  # Monday
+        return day - timedelta(days=3)
+    if day.weekday() == 6:  # Sunday
+        return day - timedelta(days=2)
+    return day - timedelta(days=1)
+
+
+def previous_period_dates(today: date) -> list[date]:
+    """Every date in the "previous" bucket before `today`, oldest first --
+    just `last_workday(today)` on a normal weekday, but Friday through
+    Sunday when `today` is Sat/Sun/Mon, so a weekend's worth of logged work
+    (or a Monday standup) doesn't silently drop Saturday/Sunday entries just
+    because they aren't workdays."""
+    start = last_workday(today)
+    return [start + timedelta(days=i) for i in range((today - start).days)]
 
 
 def _fmt_duration(minutes: int) -> str:
@@ -42,10 +67,10 @@ def _group_lines(entries: list[Entry]) -> list[str]:
     return lines
 
 
-def build_standup(yesterday_entries: list[Entry], today_entries: list[Entry]) -> str:
-    parts = ["Yesterday:"]
-    y_lines = _group_lines(yesterday_entries)
-    parts.extend(y_lines if y_lines else ["- (nothing logged)"])
+def build_standup(prev_entries: list[Entry], today_entries: list[Entry], prev_label: str = "Yesterday") -> str:
+    parts = [f"{prev_label}:"]
+    p_lines = _group_lines(prev_entries)
+    parts.extend(p_lines if p_lines else ["- (nothing logged)"])
     parts.append("")
     parts.append("Today:")
     t_lines = _group_lines(today_entries)

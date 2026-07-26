@@ -29,7 +29,7 @@ def test_disabled_by_default(tmp_path, monkeypatch):
 def test_sends_via_notes_and_marks_idempotent(tmp_path, monkeypatch):
     config_module, morning_brief_module = _reload(tmp_path, monkeypatch)
 
-    monkeypatch.setattr("daylog.summary.generate_summary", lambda day, cfg, ai: "yesterday's standup text")
+    monkeypatch.setattr("daylog.summary.generate_summary", lambda day, cfg, ai, since=None: "yesterday's standup text")
     monkeypatch.setattr(morning_brief_module, "_write_note", lambda title, body: True)
 
     cfg = {**config_module.DEFAULT_CONFIG, "morning_brief": {**config_module.DEFAULT_CONFIG["morning_brief"], "enabled": True}}
@@ -49,7 +49,7 @@ def test_before_earliest_hour_does_not_send(tmp_path, monkeypatch):
     config_module, morning_brief_module = _reload(tmp_path, monkeypatch)
 
     write_calls = []
-    monkeypatch.setattr("daylog.summary.generate_summary", lambda day, cfg, ai: "text")
+    monkeypatch.setattr("daylog.summary.generate_summary", lambda day, cfg, ai, since=None: "text")
     monkeypatch.setattr(morning_brief_module, "_write_note", lambda title, body: write_calls.append(1) or True)
 
     mb_cfg = {**config_module.DEFAULT_CONFIG["morning_brief"], "enabled": True, "earliest_hour": 6}
@@ -66,7 +66,7 @@ def test_failed_delivery_is_not_marked_sent_and_retries_next_poll(tmp_path, monk
     config_module, morning_brief_module = _reload(tmp_path, monkeypatch)
 
     write_calls = []
-    monkeypatch.setattr("daylog.summary.generate_summary", lambda day, cfg, ai: "text")
+    monkeypatch.setattr("daylog.summary.generate_summary", lambda day, cfg, ai, since=None: "text")
     monkeypatch.setattr(morning_brief_module, "_write_note", lambda title, body: write_calls.append(1) or False)
 
     cfg = {**config_module.DEFAULT_CONFIG, "morning_brief": {**config_module.DEFAULT_CONFIG["morning_brief"], "enabled": True}}
@@ -84,7 +84,7 @@ def test_failed_delivery_is_not_marked_sent_and_retries_next_poll(tmp_path, monk
 def test_email_delivery_requires_recipient(tmp_path, monkeypatch):
     config_module, morning_brief_module = _reload(tmp_path, monkeypatch)
 
-    monkeypatch.setattr("daylog.summary.generate_summary", lambda day, cfg, ai: "text")
+    monkeypatch.setattr("daylog.summary.generate_summary", lambda day, cfg, ai, since=None: "text")
 
     cfg = {
         **config_module.DEFAULT_CONFIG,
@@ -100,7 +100,7 @@ def test_email_delivery_requires_recipient(tmp_path, monkeypatch):
 def test_email_delivery_uses_headless_claude_when_recipient_set(tmp_path, monkeypatch):
     config_module, morning_brief_module = _reload(tmp_path, monkeypatch)
 
-    monkeypatch.setattr("daylog.summary.generate_summary", lambda day, cfg, ai: "text")
+    monkeypatch.setattr("daylog.summary.generate_summary", lambda day, cfg, ai, since=None: "text")
     monkeypatch.setattr(morning_brief_module.shutil, "which", lambda name: "/usr/local/bin/claude")
 
     captured = {}

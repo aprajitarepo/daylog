@@ -15,7 +15,7 @@ from typing import Optional
 from daylog import store
 from daylog.config import SUMMARIES_DIR, ensure_dirs
 from daylog.models import Entry
-from daylog.standup import build_standup
+from daylog.standup import build_standup, previous_period_dates
 
 COMMANDS_DIR = Path(__file__).resolve().parent.parent / ".claude" / "commands"
 
@@ -39,12 +39,13 @@ def compute_day_stats(entries: list[Entry]) -> dict:
     }
 
 
-def template_summary(entries: list[Entry], day: date) -> str:
+def template_summary(entries: list[Entry], day: date, since: Optional[date] = None) -> str:
+    header = day.isoformat() if since is None or since == day else f"{since.isoformat()} to {day.isoformat()}"
     if not entries:
-        return f"# {day.isoformat()}\n\n(nothing logged)"
+        return f"# {header}\n\n(nothing logged)"
 
     stats = compute_day_stats(entries)
-    lines = [f"# {day.isoformat()}", ""]
+    lines = [f"# {header}", ""]
 
     by_jira: dict[str, list[Entry]] = {}
     others: list[Entry] = []
@@ -69,7 +70,7 @@ def template_summary(entries: list[Entry], day: date) -> str:
     return "\n".join(lines)
 
 
-def _build_ai_prompt(entries: list[Entry], day: date, stats: dict) -> str:
+def _build_ai_prompt(entries: list[Entry], day: date, stats: dict, since: Optional[date] = None) -> str:
     template_path = COMMANDS_DIR / "daylog-standup.md"
     instructions = template_path.read_text() if template_path.exists() else ""
     entries_text = "\n".join(
@@ -80,11 +81,37 @@ def _build_ai_prompt(entries: list[Entry], day: date, stats: dict) -> str:
         f"Total: {_fmt_h(stats['total_min'])}\n"
         + "\n".join(f"{c}: {_fmt_h(m)}" for c, m in stats["by_category"].items())
     )
+    range_label = day.isoformat() if since is None or since == day else f"{since.isoformat()} to {day.isoformat()}"
     return (
         f"{instructions}\n\n"
-        f"## Raw entries for {day.isoformat()}\n{entries_text}\n\n"
+        f"## Raw entries for {range_label}\n{entries_text}\n\n"
         f"## Computed stats (use these numbers exactly, do not recompute)\n{stats_text}\n"
     )
+
+
+def _dewrap(text: str) -> str:
+    """Undo the hard line-wraps `claude -p --output-format text` bakes into
+    its stdout when it isn't attached to a real terminal -- it still wraps
+    plain text at a fixed column width (observed: 80 cols) as if rendering
+    to an 80-col terminal, inserting real `\\n` characters mid-sentence.
+    Harmless in a wide terminal (looks like normal wrapping) but breaks a
+    copy-paste-ready bullet list: each wrapped continuation line has no
+    leading `-` or indent, so pasting into Teams/Slack/Notes splits one
+    bullet into several orphaned lines. Since every caller here produces
+    Markdown with a known line vocabulary (bullets start with `-`, section
+    headers are `**Bold**` or `##`, blank lines separate sections), any
+    other line is a wrapped continuation and gets rejoined onto the
+    previous line."""
+    lines = text.split("\n")
+    out: list[str] = []
+    for line in lines:
+        stripped = line.strip()
+        is_new_line = not stripped or stripped.startswith(("-", "*", "#"))
+        if out and stripped and not is_new_line:
+            out[-1] = out[-1].rstrip() + " " + stripped
+        else:
+            out.append(line)
+    return "\n".join(out)
 
 
 def _call_headless_claude(prompt: str, timeout_sec: int) -> Optional[str]:
@@ -112,11 +139,11 @@ def _call_headless_claude(prompt: str, timeout_sec: int) -> Optional[str]:
         return None
     if result.returncode != 0 or not result.stdout.strip():
         return None
-    return result.stdout.strip()
+    return _dewrap(result.stdout.strip())
 
 
 def _build_standup_ai_prompt(
-    y_entries: list[Entry], t_entries: list[Entry], yesterday: date, today: date
+    prev_entries: list[Entry], t_entries: list[Entry], prev_dates: list[date], prev_label: str, today: date
 ) -> str:
     template_path = COMMANDS_DIR / "daylog-standup.md"
     instructions = template_path.read_text() if template_path.exists() else ""
@@ -127,47 +154,65 @@ def _build_standup_ai_prompt(
             for e in entries
         ) or "(no entries logged)"
 
+    prev_range = (
+        prev_dates[0].isoformat()
+        if len(prev_dates) == 1
+        else f"{prev_dates[0].isoformat()} to {prev_dates[-1].isoformat()}"
+    )
     return (
         f"{instructions}\n\n"
-        f"## Yesterday's entries ({yesterday.isoformat()})\n{_entries_text(y_entries)}\n\n"
-        f"## Today's entries ({today.isoformat()})\n{_entries_text(t_entries)}\n"
+        f"## {prev_label} ({prev_range})\n{_entries_text(prev_entries)}\n\n"
+        f"## Today ({today.isoformat()})\n{_entries_text(t_entries)}\n"
     )
 
 
 def generate_standup(cfg: dict, ai: bool = False, today: Optional[date] = None) -> str:
-    """Yesterday + today, copy-paste ready. `daylog-standup.md` is the single
+    """Yesterday + today, copy-paste ready -- except across a weekend, where
+    "yesterday" becomes "Since Friday" and covers Fri/Sat/Sun together (see
+    standup.previous_period_dates), so Saturday/Sunday entries don't get
+    silently dropped by a Monday standup. `daylog-standup.md` is the single
     source of truth for the AI-polished version regardless of entry point
     (this function, or `dl summary --ai`'s single-day equivalent); the
     deterministic `standup.build_standup` template is always the fallback,
     used as-is when ai=False or the headless call is unavailable/fails."""
     today = today or date.today()
-    yesterday = today - timedelta(days=1)
-    y_entries = store.read_entries(yesterday)
+    prev_dates = previous_period_dates(today)
+    prev_label = "Yesterday" if len(prev_dates) == 1 else f"Since {prev_dates[0].strftime('%A')}"
+    prev_entries = [e for d in prev_dates for e in store.read_entries(d)]
     t_entries = store.read_entries(today)
 
     text = None
     if ai and cfg.get("ai_summary", {}).get("enabled", True):
-        prompt = _build_standup_ai_prompt(y_entries, t_entries, yesterday, today)
+        prompt = _build_standup_ai_prompt(prev_entries, t_entries, prev_dates, prev_label, today)
         timeout_sec = cfg.get("ai_summary", {}).get("timeout_sec", 240)
         text = _call_headless_claude(prompt, timeout_sec)
 
     if text is None:
-        text = build_standup(y_entries, t_entries)
+        text = build_standup(prev_entries, t_entries, prev_label)
     return text
 
 
-def generate_summary(day: date, cfg: dict, ai: bool = False) -> str:
-    entries = store.read_entries(day)
+def generate_summary(day: date, cfg: dict, ai: bool = False, since: Optional[date] = None) -> str:
+    """Single-day summary by default; pass `since` (an earlier date) to merge
+    entries from `since` through `day` into one summary instead -- used by
+    the morning brief so a Monday brief covers Friday through Sunday rather
+    than just Friday (see standup.previous_period_dates). The cached file is
+    still written keyed by `day` regardless."""
+    if since is not None and since != day:
+        dates = [since + timedelta(days=i) for i in range((day - since).days + 1)]
+        entries = [e for d in dates for e in store.read_entries(d)]
+    else:
+        entries = store.read_entries(day)
     stats = compute_day_stats(entries)
 
     text = None
     if ai and cfg.get("ai_summary", {}).get("enabled", True):
-        prompt = _build_ai_prompt(entries, day, stats)
+        prompt = _build_ai_prompt(entries, day, stats, since=since)
         timeout_sec = cfg.get("ai_summary", {}).get("timeout_sec", 30)
         text = _call_headless_claude(prompt, timeout_sec)
 
     if text is None:
-        text = template_summary(entries, day)
+        text = template_summary(entries, day, since=since)
 
     ensure_dirs()
     out_path = SUMMARIES_DIR / f"{day.isoformat()}.md"

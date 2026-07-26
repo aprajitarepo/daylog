@@ -185,14 +185,14 @@ def test_run_view_day_writes_html_without_opening_browser(tmp_path, monkeypatch)
 
     monkeypatch.setattr("daylog.summary._call_headless_claude", lambda prompt, timeout_sec: None)
     opened = []
-    monkeypatch.setattr(view_module.webbrowser, "open", lambda uri: opened.append(uri))
+    monkeypatch.setattr(view_module.subprocess, "Popen", lambda *a, **k: opened.append(a))
 
     path = view_module.run_view(config_module.DEFAULT_CONFIG, week=False, open_browser=False)
     assert path.exists()
     content = path.read_text()
     assert "coding" in content
     assert "AXON-1" in content
-    assert opened == []  # open_browser=False must not call webbrowser.open
+    assert opened == []  # open_browser=False must not spawn `open`
 
 
 def test_run_view_opens_browser_when_requested(tmp_path, monkeypatch):
@@ -200,17 +200,23 @@ def test_run_view_opens_browser_when_requested(tmp_path, monkeypatch):
 
     monkeypatch.setattr("daylog.summary._call_headless_claude", lambda prompt, timeout_sec: None)
     opened = []
-    monkeypatch.setattr(view_module.webbrowser, "open", lambda uri: opened.append(uri))
+    monkeypatch.setattr(view_module.subprocess, "Popen", lambda *a, **k: opened.append((a, k)))
 
     view_module.run_view(config_module.DEFAULT_CONFIG, week=False, open_browser=True)
     assert len(opened) == 1
-    assert opened[0].startswith("file://")
+    args, kwargs = opened[0]
+    assert args[0] == ["open", str(view_module.VIEW_PATH)]
+    # Fully detached: no inherited stdio, no waiting on descendants.
+    assert kwargs["stdin"] is view_module.subprocess.DEVNULL
+    assert kwargs["stdout"] is view_module.subprocess.DEVNULL
+    assert kwargs["stderr"] is view_module.subprocess.DEVNULL
+    assert kwargs["start_new_session"] is True
 
 
 def test_run_view_week(tmp_path, monkeypatch):
     config_module, store_module, view_module = _reload(tmp_path, monkeypatch)
 
-    monkeypatch.setattr(view_module.webbrowser, "open", lambda uri: None)
+    monkeypatch.setattr(view_module.subprocess, "Popen", lambda *a, **k: None)
 
     path = view_module.run_view(config_module.DEFAULT_CONFIG, week=True, open_browser=False)
     content = path.read_text()
@@ -236,6 +242,6 @@ def test_run_view_week_does_not_call_headless_claude(tmp_path, monkeypatch):
         raise AssertionError("run_view(week=True) must not call the headless claude path")
 
     monkeypatch.setattr("daylog.review._call_headless_claude", _boom)
-    monkeypatch.setattr(view_module.webbrowser, "open", lambda uri: None)
+    monkeypatch.setattr(view_module.subprocess, "Popen", lambda *a, **k: None)
 
     view_module.run_view(config_module.DEFAULT_CONFIG, week=True, open_browser=False)

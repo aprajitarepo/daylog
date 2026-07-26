@@ -18,11 +18,12 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from pathlib import Path
 from typing import Optional
 
 from daylog.config import DAYLOG_HOME, STATE_DIR, ensure_dirs
+from daylog.standup import previous_period_dates
 
 NOTE_SCRIPT = Path(__file__).resolve().parent / "scripts" / "write_note.jxa"
 MORNING_BRIEF_LOG = DAYLOG_HOME / "morning-brief.log"
@@ -129,9 +130,15 @@ def run_morning_brief(cfg: dict, now: Optional[datetime] = None) -> dict:
 
     from daylog.summary import generate_summary
 
-    yesterday = today - timedelta(days=1)
-    text = generate_summary(yesterday, cfg, ai=True)
-    title = f"daylog — {yesterday.isoformat()} standup"
+    # Fri-Sun on a Monday brief, not just Friday -- see previous_period_dates.
+    prev_dates = previous_period_dates(today)
+    since, yesterday = prev_dates[0], prev_dates[-1]
+    text = generate_summary(yesterday, cfg, ai=True, since=since)
+    title = (
+        f"daylog — {yesterday.isoformat()} standup"
+        if since == yesterday
+        else f"daylog — {since.isoformat()} to {yesterday.isoformat()} standup"
+    )
 
     delivery = mb_cfg.get("delivery", "notes")
     if delivery == "email":

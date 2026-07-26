@@ -27,6 +27,14 @@
 import { run } from "uebersicht";
 
 const DL_PATH = "{{DL_PATH}}";
+// Directory containing the `claude` CLI, resolved at install time (see
+// install_widget.sh). Übersicht launches widgets with its own bare-bones
+// PATH (no ~/.local/bin, no Homebrew, nothing from .zshrc) -- without
+// prefixing it onto PATH below, `dl standup --ai`'s internal
+// `shutil.which("claude")` silently fails and the button falls back to the
+// raw, un-Teams-formatted template (same root cause as the launchd
+// CLAUDE_PATH_DIR fix in reminders/install_reminders.py).
+const CLAUDE_PATH_DIR = "{{CLAUDE_PATH_DIR}}";
 const POSITION_KEY = "daylog-widget-position";
 const STYLE_KEY = "daylog-widget-bgstyle";
 
@@ -195,6 +203,10 @@ const widgetCache = {
   notesData: null, // cached `dl notes --json`, fetched on demand (same shape as weekData)
   dayLabel: "", // e.g. "Saturday, July 18" -- recomputed each render() from dayData.date
   inputMode: "log", // "log" | "note" -- toggled by the small icon next to the log input
+  standupText: null, // last successfully generated `dl standup --ai` output
+  standupAt: 0, // Date.now() it was generated, for STANDUP_CACHE_MS freshness
+  standupPending: false, // guards against a second click firing a concurrent `run()` mid-generation
+  expandPending: false, // guards against a second click firing a concurrent `dl view` mid-generation
 };
 
 // React only (re-)invokes a ref callback when the underlying DOM node's
@@ -343,8 +355,17 @@ const renderBody = (bodyNode) => {
 
   if (widgetCache.period === "day") {
     const data = widgetCache.dayData || {};
+    // is_fallback: today had nothing logged, so the server substituted the
+    // most recent day with real entries (see `dl day --json` in cli.py).
+    // dayLabel (recomputed from data.date in render()) already reflects
+    // that substituted date -- this banner is the only extra cue needed so
+    // it doesn't read as "today" data.
+    const fallbackNoteHTML = data.is_fallback
+      ? `<div style="font-size:11px;opacity:0.5;margin-top:2px;">(auto — nothing logged today)</div>`
+      : "";
     bodyNode.innerHTML =
-      buildTotalHTML(data.total_captured_min || 0, "captured today") +
+      buildTotalHTML(data.total_captured_min || 0, data.is_fallback ? "captured" : "captured today") +
+      fallbackNoteHTML +
       buildStatsBarsHTML(data.category_min) +
       buildGapNudgeHTML();
   } else if (widgetCache.period === "week") {
@@ -529,6 +550,12 @@ export const render = ({ output }) => {
       btn.textContent = original;
     }, 1200);
 
+    // Also drop the cached standup so the next "📋 Standup" click regenerates
+    // instead of recopying something that predates whatever Reload just
+    // pulled in -- Reload is already the widget's one "get fresh data"
+    // button, no need for a second, less discoverable way to force that.
+    widgetCache.standupText = null;
+
     if (widgetCache.period === "week") {
       widgetCache.weekData = null;
       renderBody(bodyDomNode);
@@ -552,19 +579,31 @@ export const render = ({ output }) => {
   // Opens a full, properly-typeset HTML page (`dl view`) in the default
   // browser for whichever period is currently selected — built for reading
   // longer AI insights comfortably instead of squinting at 300px of widget.
+  // The day view's `dl view` runs the AI summary synchronously (up to
+  // ai_summary.timeout_sec, e.g. 240s), so this is guarded the same way as
+  // handleCopyStandup below: a click while one is already in flight is
+  // ignored, and the reset label is the fixed EXPAND_LABEL constant rather
+  // than the button's own (possibly still "opening…") live textContent --
+  // capturing the live text let a second click permanently latch the button
+  // on "opening…" once the second run() resolved first.
+  const EXPAND_LABEL = "⤢ Report";
   const handleExpand = (e) => {
     const btn = e.currentTarget;
-    const original = btn.textContent;
+    if (widgetCache.expandPending) return;
+
+    widgetCache.expandPending = true;
     btn.textContent = "opening…";
     const weekFlag = widgetCache.period === "week" ? " --week" : "";
-    run(`${DL_PATH} view${weekFlag} 2>/dev/null`)
+    run(`PATH="${CLAUDE_PATH_DIR}:$PATH" ${DL_PATH} view${weekFlag} 2>/dev/null`)
       .then(() => {
-        btn.textContent = original;
+        widgetCache.expandPending = false;
+        btn.textContent = EXPAND_LABEL;
       })
       .catch(() => {
+        widgetCache.expandPending = false;
         btn.textContent = "failed";
         setTimeout(() => {
-          btn.textContent = original;
+          btn.textContent = EXPAND_LABEL;
         }, 1500);
       });
   };
@@ -572,28 +611,58 @@ export const render = ({ output }) => {
   // Fetches `dl standup --ai` (yesterday + today, AI-polished — falls back
   // to the plain template on its own if AI is unavailable, so this always
   // resolves to something) and copies it to the clipboard, for pasting
-  // straight into Teams/Slack/wherever without opening a terminal.
+  // straight into Teams/Slack/wherever without opening a terminal. The AI
+  // call can take a while (up to ai_summary.timeout_sec, default 240s), so:
+  //   - the button clearly reads "Generating…" with a pulse (same visual
+  //     language as the loading state elsewhere in this widget) instead of
+  //     silently swapping to a bare "…" that reads as broken/inert.
+  //   - a click while one is already in flight is ignored rather than
+  //     firing a second concurrent `run()` that could race the first.
+  //   - the last successful result is cached for STANDUP_CACHE_MS, so
+  //     clicking again shortly after (e.g. the first paste target didn't
+  //     take, or it's needed in two places) instantly recopies instead of
+  //     re-running the whole generation. Hitting "↻ Reload" first (already
+  //     the widget's one "get fresh data" button) invalidates this cache,
+  //     so there's no separate gesture needed to force a regeneration.
+  const STANDUP_LABEL = "📋 Standup";
+  const STANDUP_CACHE_MS = 10 * 60 * 1000;
   const handleCopyStandup = (e) => {
     const btn = e.currentTarget;
-    const original = btn.textContent;
+    if (widgetCache.standupPending) return;
+
     const resetAfter = (label, delayMs = 1800) => {
       btn.textContent = label;
+      btn.classList.remove("daylog-pulse");
       setTimeout(() => {
-        btn.textContent = original;
+        btn.textContent = STANDUP_LABEL;
       }, delayMs);
     };
 
-    btn.textContent = "…";
-    run(`${DL_PATH} standup --ai 2>/dev/null`)
+    const isFresh = widgetCache.standupText && Date.now() - widgetCache.standupAt < STANDUP_CACHE_MS;
+    if (isFresh) {
+      copyToClipboard(widgetCache.standupText).then((ok) => resetAfter(ok ? "✓ Copied again" : "failed"));
+      return;
+    }
+
+    widgetCache.standupPending = true;
+    btn.textContent = "⏳ Generating…";
+    btn.classList.add("daylog-pulse");
+    run(`PATH="${CLAUDE_PATH_DIR}:$PATH" ${DL_PATH} standup --ai 2>/dev/null`)
       .then((text) => {
+        widgetCache.standupPending = false;
         const trimmed = (text || "").trim();
         if (!trimmed) {
           resetAfter("empty");
           return;
         }
-        copyToClipboard(trimmed).then((ok) => resetAfter(ok ? "✓" : "failed"));
+        widgetCache.standupText = trimmed;
+        widgetCache.standupAt = Date.now();
+        copyToClipboard(trimmed).then((ok) => resetAfter(ok ? "✓ Copied" : "failed"));
       })
-      .catch(() => resetAfter("failed"));
+      .catch(() => {
+        widgetCache.standupPending = false;
+        resetAfter("failed");
+      });
   };
 
   // Cycles Dark -> Frosted -> Glass -> Transparent, persisted so it survives
@@ -727,7 +796,11 @@ export const render = ({ output }) => {
         >
           ⤢ Report
         </div>
-        <div onClick={handleCopyStandup} title="Copy yesterday + today's standup to your clipboard, ready to paste" style={iconButtonStyle}>
+        <div
+          onClick={handleCopyStandup}
+          title="Copy yesterday + today's standup to your clipboard, ready to paste. Takes a bit to generate; click again within 10 min to instantly recopy the same result. Hit Reload first to force a fresh regeneration."
+          style={iconButtonStyle}
+        >
           📋 Standup
         </div>
       </div>

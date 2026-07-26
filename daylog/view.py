@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import html as html_module
 import re
-import webbrowser
+import subprocess
 from datetime import date
 from pathlib import Path
 from typing import Optional
@@ -363,18 +363,26 @@ def run_view(cfg: dict, week: bool = False, prev: bool = False, open_browser: bo
         # cover the same ground with real numbers instead of narrative.
     else:
         from daylog import store
-        from daylog.summary import compute_day_stats, generate_summary
+        from daylog.standup import previous_period_dates
+        from daylog.summary import compute_day_stats, generate_standup
 
+        prev_dates = previous_period_dates(today)
         entries = store.read_entries(today)
         stats = compute_day_stats(entries)
         title = today.strftime("%A, %B %-d")
         subtitle = f"{_fmt_duration(stats['total_min'])} captured today"
         stats_html = _stats_bars_html(stats["by_category"])
-        # The day view's Insights section reuses daylog-standup.md (the same
-        # prompt `dl standup --ai` uses) via generate_summary, not the
-        # weekly-review prompt -- that's genuinely useful content (a
-        # readable, human-sounding recap), unlike the week view's prose.
-        insights_text = generate_summary(today, cfg, ai=True)
+        # Fri-Sun on a Sat/Sun/Mon report, not just yesterday -- see
+        # standup.previous_period_dates -- so weekend-logged work (or a
+        # Monday report) doesn't silently drop Saturday/Sunday entries.
+        daily_html = _daily_breakdown_html({d: store.read_entries(d) for d in prev_dates} | {today: entries})
+        # The day view's Insights section reuses daylog-standup.md via
+        # generate_standup (the same call `dl standup --ai` makes) so it
+        # covers the same previous-period + today window as the day-by-day
+        # section above, instead of just today -- that's genuinely useful
+        # content (a readable, human-sounding recap), unlike the week view's
+        # prose.
+        insights_text = generate_standup(cfg, ai=True, today=today)
         insights_html = _md_lite_to_html(insights_text or "")
 
     page = _render_page(
@@ -391,6 +399,28 @@ def run_view(cfg: dict, week: bool = False, prev: bool = False, open_browser: bo
     VIEW_PATH.write_text(page)
 
     if open_browser:
-        webbrowser.open(VIEW_PATH.as_uri())
+        # Not webbrowser.open(): on macOS its default controller shells out
+        # via os.popen("/usr/bin/osascript", "w"), which is
+        # subprocess.Popen(shell=True, stdin=PIPE) with stdout/stderr left
+        # UNSET -- i.e. inherited from this process. When this process's own
+        # stdout/stderr are themselves a pipe held open by a parent that
+        # waits for EOF on it (e.g. Node's child_process, which only fires
+        # 'close' once every process holding a dup of that fd has exited --
+        # see Übersicht's server.js `shell.on('close', ...)`), any
+        # descendant that inherits and doesn't promptly close that fd blocks
+        # the whole chain from ever completing. osascript also drives the
+        # browser via Apple Events, which need Automation/TCC permission
+        # that a background widget context may never get a chance to grant,
+        # so the process can sit there indefinitely. Spawning `open`
+        # directly with all stdio explicitly closed off and fully detached
+        # sidesteps both problems: no inherited fds, and no Apple Events/TCC
+        # involved at all.
+        subprocess.Popen(
+            ["open", str(VIEW_PATH)],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
 
     return VIEW_PATH
