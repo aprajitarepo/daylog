@@ -56,6 +56,15 @@ ERROR_LOG = DAYLOG_HOME / "hook-errors.log"
 # daylog/backfill.py's IDLE_CUTOFF_MIN so live capture and backfill agree.
 IDLE_CUTOFF_MIN = 15
 
+# A single Stop/SessionEnd flush (idle_sensitive=False, otherwise uncapped --
+# "Claude working can legitimately take a while") longer than this is not a
+# real turn: it's a stale segment_start finally getting flushed after the
+# session's process was killed without a clean SessionEnd (system sleep,
+# restart, force-quit) and then resumed. Discard the gap as a broken segment
+# instead of logging hours of downtime as coding time -- this is exactly the
+# "110h captured today" bug seen after a system restart.
+MAX_STOP_GAP_MIN = 120
+
 
 def _log_error(context: str, exc: BaseException) -> None:
     try:
@@ -194,8 +203,12 @@ def _flush(
     `idle_sensitive=True` (called from user-prompt-submit, i.e. the gap since
     Claude last finished responding) discards gaps over IDLE_CUTOFF_MIN as a
     real break. `idle_sensitive=False` (called from stop, i.e. the gap since
-    the user's prompt landed) counts the full gap regardless of length --
-    Claude actually working can legitimately take a while.
+    the user's prompt landed) counts the gap regardless of length up to
+    MAX_STOP_GAP_MIN -- Claude actually working can legitimately take a
+    while, but a gap beyond that is a stale segment_start (session killed by
+    a restart/sleep and resumed later, never getting a clean SessionEnd)
+    rather than one real turn, and gets discarded the same way an idle gap
+    would.
     """
     segment_start = datetime.fromisoformat(state["segment_start"])
     if now <= segment_start:
@@ -203,8 +216,10 @@ def _flush(
 
     gap_min = (now - segment_start).total_seconds() / 60
     cwd = state.get("cwd", "")
-    if (idle_sensitive and gap_min > IDLE_CUTOFF_MIN) or any(
-        ignored and ignored in cwd for ignored in ignore_dirs
+    if (
+        (idle_sensitive and gap_min > IDLE_CUTOFF_MIN)
+        or gap_min > MAX_STOP_GAP_MIN
+        or any(ignored and ignored in cwd for ignored in ignore_dirs)
     ):
         state["segment_start"] = now.isoformat()
         return
