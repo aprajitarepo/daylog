@@ -52,13 +52,37 @@ def _dl_path() -> str:
     return path
 
 
-def _render(template_path: Path, dl_path: str, hh: str, mm: str) -> str:
+def _claude_path_dir() -> str:
+    """Directory containing the `claude` CLI, resolved from *this* shell's
+    PATH at install time. calsync/morningbrief shell out to `claude` for
+    their Jira/Outlook/summary steps, but launchd runs agents with its own
+    bare-bones PATH (no ~/.local/bin, no Homebrew, nothing from .zshrc) --
+    without this, `shutil.which("claude")` inside the launchd job silently
+    fails every time and that step just never runs (verified: this is
+    exactly why `dl checkpoint` was skipping its Jira step in production).
+    Falls back to a placeholder if `claude` isn't found at install time;
+    the affected step then degrades the same way it does when `claude`
+    truly isn't installed -- skipped and logged, not a hard failure."""
+    path = shutil.which("claude")
+    if not path:
+        print(
+            "warning: `claude` not found on PATH -- the checkpoint's Jira/Outlook "
+            "step and the morning-brief summary will silently skip until you "
+            "re-run this installer (or edit the PATH in the installed plist by hand)",
+            file=sys.stderr,
+        )
+        return "/usr/local/bin"
+    return str(Path(path).parent)
+
+
+def _render(template_path: Path, dl_path: str, hh: str, mm: str, claude_path_dir: str) -> str:
     text = template_path.read_text()
     return (
         text.replace("{{DL_PATH}}", dl_path)
         .replace("{{HOUR}}", str(int(hh)))
         .replace("{{MINUTE}}", str(int(mm)))
         .replace("{{DAYLOG_HOME}}", str(DAYLOG_HOME))
+        .replace("{{CLAUDE_PATH_DIR}}", claude_path_dir)
     )
 
 
@@ -66,6 +90,7 @@ def install(remind_time: str, calsync_time: str, load: bool, morning_brief: bool
     DAYLOG_HOME.joinpath("state").mkdir(parents=True, exist_ok=True)
     LAUNCH_AGENTS_DIR.mkdir(parents=True, exist_ok=True)
     dl_path = _dl_path()
+    claude_path_dir = _claude_path_dir()
     times = {"remind_time": remind_time, "calsync_time": calsync_time}
 
     agents = list(AGENTS)
@@ -74,7 +99,7 @@ def install(remind_time: str, calsync_time: str, load: bool, morning_brief: bool
 
     for label, template_name, time_key in agents:
         hh, mm = times[time_key].split(":") if time_key else ("0", "0")
-        rendered = _render(REMINDERS_DIR / template_name, dl_path, hh, mm)
+        rendered = _render(REMINDERS_DIR / template_name, dl_path, hh, mm, claude_path_dir)
         dest = LAUNCH_AGENTS_DIR / f"{label}.plist"
         dest.write_text(rendered)
         print(f"wrote {dest}")

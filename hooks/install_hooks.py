@@ -14,6 +14,7 @@ Usage:
 from __future__ import annotations
 
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -21,14 +22,48 @@ SETTINGS_PATH = Path.home() / ".claude" / "settings.json"
 SCRIPT_PATH = Path(__file__).resolve().parent / "claude_session.py"
 
 
-def _hook_command(event: str) -> str:
-    return f"python3 {SCRIPT_PATH} {event}"
+def _daylog_python() -> str:
+    """Resolve the interpreter `dl` itself runs under (guaranteed to have
+    PyYAML + the package's other deps installed) rather than emitting a bare
+    `python3` hook command. Bare `python3` is not reliable here: which
+    `python3` it resolves to depends on PATH order, and the process that
+    Claude Code spawns hooks in doesn't always agree with the user's
+    interactive shell PATH (e.g. Homebrew's python3 sorts first with no
+    PyYAML installed, while the pipx-installed `dl` interpreter always has
+    it). Mirrors the same `dl`-shebang trick install.sh already uses for its
+    own yaml-writing snippets."""
+    dl_path = shutil.which("dl")
+    if dl_path:
+        try:
+            first_line = Path(dl_path).read_text().splitlines()[0]
+            if first_line.startswith("#!"):
+                return first_line[2:].strip()
+        except Exception:
+            pass
+    print(
+        "warning: couldn't resolve dl's interpreter (is `dl` installed? run "
+        "install.sh first) -- falling back to this script's own interpreter",
+        file=sys.stderr,
+    )
+    return sys.executable
 
 
-def _entry_index(hook_list: list, command: str) -> int | None:
+def _hook_command(python_path: str, event: str) -> str:
+    return f"{python_path} {SCRIPT_PATH} {event}"
+
+
+def _matches_event(command: str, event_arg: str) -> bool:
+    """True if `command` is a daylog hook invocation for this event,
+    regardless of which python interpreter it was generated with -- so a
+    previously-installed hook (e.g. from an older bare-`python3` install)
+    is still recognized as "already installed" / removable."""
+    return str(SCRIPT_PATH) in command and command.strip().endswith(event_arg)
+
+
+def _entry_index(hook_list: list, event_arg: str) -> int | None:
     for i, matcher_block in enumerate(hook_list):
         for hook in matcher_block.get("hooks", []):
-            if hook.get("command") == command:
+            if _matches_event(hook.get("command", ""), event_arg):
                 return i
     return None
 
@@ -52,6 +87,7 @@ def install(dry_run: bool = False) -> None:
         settings = json.loads(SETTINGS_PATH.read_text())
 
     hooks = settings.setdefault("hooks", {})
+    python_path = _daylog_python()
 
     for event_name, arg in (
         ("SessionStart", "session-start"),
@@ -59,14 +95,19 @@ def install(dry_run: bool = False) -> None:
         ("Stop", "stop"),
         ("SessionEnd", "session-end"),
     ):
-        command = _hook_command(arg)
         hook_list = hooks.setdefault(event_name, [])
-        if _entry_index(hook_list, command) is None:
+        idx = _entry_index(hook_list, arg)
+        command = _hook_command(python_path, arg)
+        if idx is None:
             hook_list.append({"matcher": "", "hooks": [{"type": "command", "command": command}]})
+        else:
+            # Already installed -- refresh the interpreter path in case `dl`
+            # moved (reinstall, pipx upgrade) since the last install.
+            hook_list[idx]["hooks"][0]["command"] = command
 
     _write(settings, dry_run)
     if not dry_run:
-        print(f"installed daylog hooks into {SETTINGS_PATH}")
+        print(f"installed daylog hooks into {SETTINGS_PATH} (using {python_path})")
 
 
 def uninstall(dry_run: bool = False) -> None:
@@ -82,9 +123,8 @@ def uninstall(dry_run: bool = False) -> None:
         ("Stop", "stop"),
         ("SessionEnd", "session-end"),
     ):
-        command = _hook_command(arg)
         hook_list = hooks.get(event_name, [])
-        idx = _entry_index(hook_list, command)
+        idx = _entry_index(hook_list, arg)
         if idx is not None:
             hook_list.pop(idx)
         if event_name in hooks and not hooks[event_name]:

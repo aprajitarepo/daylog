@@ -18,6 +18,11 @@
 	</dict>
 	<key>RunAtLoad</key>
 	<false/>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PATH</key>
+		<string>{{CLAUDE_PATH_DIR}}:/usr/bin:/bin:/usr/sbin:/sbin</string>
+	</dict>
 	<key>StandardOutPath</key>
 	<string>{{DAYLOG_HOME}}/state/calsync.log</string>
 	<key>StandardErrorPath</key>

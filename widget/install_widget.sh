@@ -26,8 +26,25 @@ if [ -z "$DL_PATH" ]; then
   exit 1
 fi
 
+# Übersicht launches widgets with its own bare-bones PATH (no ~/.local/bin,
+# no Homebrew, nothing from .zshrc), so the "Standup" button's `dl standup
+# --ai` can't find `claude` at click time even though it's right here at
+# install time. Bake this shell's resolved directory in so the widget can
+# prefix it onto PATH itself (same fix as CLAUDE_PATH_DIR in
+# reminders/install_reminders.py). Falls back to a placeholder if `claude`
+# isn't installed — Standup then just degrades to the non-AI template, same
+# as it does everywhere else `claude` is missing.
+CLAUDE_PATH="$(command -v claude || true)"
+if [ -z "$CLAUDE_PATH" ]; then
+  echo "warning: \`claude\` not found on PATH — the Standup button's AI polish will"
+  echo "silently skip until you install \`claude\` and re-run this installer."
+  CLAUDE_PATH_DIR="/usr/local/bin"
+else
+  CLAUDE_PATH_DIR="$(dirname "$CLAUDE_PATH")"
+fi
+
 mkdir -p "$DEST"
-sed "s#{{DL_PATH}}#$DL_PATH#g" daylog.widget/index.jsx.template > "$DEST/index.jsx"
+sed -e "s#{{DL_PATH}}#$DL_PATH#g" -e "s#{{CLAUDE_PATH_DIR}}#$CLAUDE_PATH_DIR#g" daylog.widget/index.jsx.template > "$DEST/index.jsx"
 
 echo "wrote $DEST/index.jsx (using dl at $DL_PATH)"
 echo
