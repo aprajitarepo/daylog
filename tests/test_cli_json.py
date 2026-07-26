@@ -57,6 +57,65 @@ def test_day_json_output_matches_entries(tmp_path, monkeypatch):
     assert payload["entries"][0]["jira"] == "AXON-1"
 
 
+def test_day_json_falls_back_to_last_workday_when_today_is_empty(tmp_path, monkeypatch):
+    monkeypatch.setenv("DAYLOG_HOME", str(tmp_path))
+    import importlib
+    import daylog.config as config_module
+    import daylog.store as store_module
+    import daylog.cli as cli_module
+
+    importlib.reload(config_module)
+    importlib.reload(store_module)
+    importlib.reload(cli_module)
+
+    from daylog.models import Entry
+    from daylog.standup import last_workday
+
+    today = date.today()
+    fallback_day = last_workday(today)
+    store_module.append_entry(
+        Entry(
+            ts=datetime.combine(fallback_day, datetime.min.time()).astimezone().replace(hour=9),
+            duration_min=60,
+            category="coding",
+            source="manual",
+            title="fixed a bug",
+        ),
+        day=fallback_day,
+    )
+
+    runner = CliRunner()
+    result = runner.invoke(cli_module.app, ["day", "--json"])
+    assert result.exit_code == 0
+
+    payload = json.loads(result.stdout)
+    assert payload["date"] == fallback_day.isoformat()
+    assert payload["is_fallback"] is True
+    assert payload["total_captured_min"] == 60
+    assert payload["gaps"] == []
+    assert payload["unaccounted_min"] == 0
+
+
+def test_day_json_no_fallback_when_explicit_date_given(tmp_path, monkeypatch):
+    monkeypatch.setenv("DAYLOG_HOME", str(tmp_path))
+    import importlib
+    import daylog.config as config_module
+    import daylog.store as store_module
+    import daylog.cli as cli_module
+
+    importlib.reload(config_module)
+    importlib.reload(store_module)
+    importlib.reload(cli_module)
+
+    runner = CliRunner()
+    result = runner.invoke(cli_module.app, ["day", "--json", "--date", "2020-01-01"])
+    assert result.exit_code == 0
+
+    payload = json.loads(result.stdout)
+    assert payload["date"] == "2020-01-01"
+    assert payload["is_fallback"] is False
+
+
 def test_day_json_empty_day_is_valid_json(tmp_path, monkeypatch):
     monkeypatch.setenv("DAYLOG_HOME", str(tmp_path))
     import importlib
@@ -74,6 +133,7 @@ def test_day_json_empty_day_is_valid_json(tmp_path, monkeypatch):
     payload = json.loads(result.stdout)
     assert payload == {
         "date": "2020-01-01",
+        "is_fallback": False,  # explicit --date given, so no last-workday substitution
         "total_captured_min": 0,
         "category_min": {},
         "unaccounted_min": 540,  # default working_hours 09:00-18:00, nothing captured

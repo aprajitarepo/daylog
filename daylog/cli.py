@@ -289,7 +289,11 @@ def summary(
     d = _parse_date(date_str)
     cfg = load_config()
     text = generate_summary(d, cfg, ai=ai)
-    console.print(text)
+    # soft_wrap: this is meant to be copied verbatim (Notes/Slack/Teams) --
+    # Rich's default hard-wrap (width 80 when stdout isn't a real tty, e.g.
+    # piped or a narrow terminal) bakes real newlines mid-bullet, which
+    # strips the leading "- " on continuation lines when pasted elsewhere.
+    console.print(text, soft_wrap=True)
 
 
 @app.command()
@@ -305,18 +309,43 @@ def day(
         import json as json_module
 
         from daylog.gapfill import _parse_hhmm, capture_summary, compute_gaps
+        from daylog.standup import last_workday
 
         cfg = load_config()
         working_start = _parse_hhmm(cfg["working_hours"]["start"])
         working_end = _parse_hhmm(cfg["working_hours"]["end"])
-        gaps = compute_gaps(entries, d, working_start, working_end, cfg["gapfill"]["min_gap_min"])
-        gap_summary = capture_summary(entries, d, cfg)
+
+        # The widget calls this with no --date (today, whatever that is). An
+        # empty "today" reads as broken/blank on the widget, so fall back to
+        # the most recent day with real entries instead of showing a bare
+        # 0h0m card -- but only for that default "today" call: an explicit
+        # `--date` means the caller asked for that exact day and should get
+        # a truthful "no entries" back, not a silent substitution.
+        display_date = d
+        is_fallback = False
+        if not entries and date_str is None:
+            prev_date = last_workday(d)
+            prev_entries = store.read_entries(prev_date)
+            if prev_entries:
+                display_date, entries, is_fallback = prev_date, prev_entries, True
+
+        # Gaps/unaccounted time are meaningless for a fallback day -- typing
+        # into the widget's input always logs against *today*, not whatever
+        # day we're displaying instead, so a gap nudge here would point at
+        # time that can't actually be filled from this view.
+        if is_fallback:
+            gaps: list = []
+            gap_summary = {"unaccounted_min": 0}
+        else:
+            gaps = compute_gaps(entries, display_date, working_start, working_end, cfg["gapfill"]["min_gap_min"])
+            gap_summary = capture_summary(entries, display_date, cfg)
 
         category_min: dict[str, int] = {}
         for e in entries:
             category_min[e.category] = category_min.get(e.category, 0) + e.duration_min
         payload = {
-            "date": d.isoformat(),
+            "date": display_date.isoformat(),
+            "is_fallback": is_fallback,
             "total_captured_min": sum(e.duration_min for e in entries),
             "category_min": category_min,
             "unaccounted_min": gap_summary["unaccounted_min"],
@@ -381,7 +410,8 @@ def standup(
     from daylog.summary import generate_standup
 
     cfg = load_config()
-    console.print(generate_standup(cfg, ai=ai))
+    # soft_wrap: see the comment in `summary` above -- same copy-paste concern.
+    console.print(generate_standup(cfg, ai=ai), soft_wrap=True)
 
 
 def _bar(pct: float, width: int = 24) -> str:
