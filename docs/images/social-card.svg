@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <title>daylog — where did my day actually go?</title>
+  <desc>daylog auto-logs GitHub, Jira, Calendar, and Claude Code activity, then turns it into AI standups, weekly reports, and a work history that builds itself.</desc>
+
+  <!-- background -->
+  <rect width="1200" height="630" fill="#ebe9e1" />
+  <rect x="1" y="1" width="1198" height="628" fill="none" stroke="#d9d6ca" stroke-width="2" />
+
+  <!-- brand row -->
+  <circle cx="72" cy="88" r="7" fill="#a8672a" />
+  <text x="92" y="97" font-family="ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="30" font-weight="700" fill="#1b1e1a">daylog</text>
+  <text x="1128" y="94" text-anchor="end" font-family="ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="17" fill="#6b6f66">aparajita-bits.github.io/daylog</text>
+
+  <!-- headline -->
+  <text x="72" y="252" font-family="'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif" font-size="72" font-weight="700" fill="#1b1e1a">Where did my day</text>
+  <text x="72" y="336" font-family="'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif" font-size="72" font-weight="700" fill="#1b1e1a">actually <tspan fill="#a8672a" font-style="italic">go?</tspan></text>
+
+  <!-- subtext -->
+  <text x="74" y="398" font-family="ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="21" fill="#4d5148">Auto-logged from GitHub, Jira, Calendar &amp; Claude Code.</text>
+  <text x="74" y="428" font-family="ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="21" fill="#4d5148">No cloud. No account. No telemetry.</text>
+
+  <!-- output pills -->
+  <g font-family="ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="18" font-weight="700" fill="#a8672a">
+    <rect x="72" y="486" width="196" height="46" rx="8" fill="#f7f6f0" stroke="#a8672a" stroke-width="2" />
+    <text x="170" y="516" text-anchor="middle">AI Standup</text>
+
+    <rect x="284" y="486" width="222" height="46" rx="8" fill="#f7f6f0" stroke="#a8672a" stroke-width="2" />
+    <text x="395" y="516" text-anchor="middle">Weekly Report</text>
+
+    <rect x="522" y="486" width="238" height="46" rx="8" fill="#f7f6f0" stroke="#a8672a" stroke-width="2" />
+    <text x="641" y="516" text-anchor="middle">Desktop Widget</text>
+
+    <rect x="776" y="486" width="222" height="46" rx="8" fill="#f7f6f0" stroke="#a8672a" stroke-width="2" />
+    <text x="887" y="516" text-anchor="middle">Morning Brief</text>
+  </g>
+
+  <!-- footer rule -->
+  <text x="72" y="580" font-family="ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="16" fill="#6b6f66">MIT licensed · macOS-first · pure-Python core</text>
+</svg>

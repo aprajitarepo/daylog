@@ -51,9 +51,17 @@ export DAYLOG_HOME=/tmp/daylog-scratch
   `~/.daylog/hook-errors.log` or `~/.daylog/backfill-errors.log`, not stderr
   of the calling process.
 
+## CI
+
+`pytest -q` and `ruff check .` both run on every PR
+(`.github/workflows/ci.yml`), on Ubuntu — enough to validate the pure-Python
+core. The macOS-only surface (JXA calendar sync, Notes.app delivery, the
+Übersicht widget, launchd reminders) degrades gracefully rather than being
+exercised there; see [docs/PLATFORM.md](docs/PLATFORM.md).
+
 ## Filing issues
 
-Bug reports and feature requests are welcome. For bugs, include your
-`~/.daylog/config.yaml` (redacted of anything you'd rather not share) and the
-relevant lines from `~/.daylog/hook-errors.log` or `backfill-errors.log` if
-applicable.
+Bug reports and feature requests are welcome — use the templates under
+`.github/ISSUE_TEMPLATE/`. For bugs, include your `~/.daylog/config.yaml`
+(redacted of anything you'd rather not share) and the relevant lines from
+`~/.daylog/hook-errors.log` or `backfill-errors.log` if applicable.
