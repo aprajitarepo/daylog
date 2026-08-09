@@ -8,25 +8,13 @@
     <style>
       :root {
         --ink: #1b1e1a;
-        --muted: #6b6f66;
-        --faint: #8b8f86;
-        --panel: #f7f6f0;
-        --panel-2: #fffefa;
-        --line: #d9d6ca;
+        --muted: #6a6154;
+        --faint: #7c7466;
+        --panel: #fdf8ef;
+        --panel-2: #fffdf9;
+        --line: #e4d6bd;
         --amber: #a8672a;
-        --track: #e7e4d8;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --ink: #eae7dd;
-          --muted: #9aa19a;
-          --faint: #7d837c;
-          --panel: #1c2023;
-          --panel-2: #14171a;
-          --line: #33383b;
-          --amber: #e2a94a;
-          --track: #2a2f33;
-        }
+        --track: #ece0cb;
       }
       .eyebrow { fill: var(--faint); font-size: 11px; font-weight: 700; letter-spacing: 1.4px; }
       .pill { fill: var(--panel); stroke: var(--line); stroke-width: 1; }
@@ -49,6 +37,10 @@
       <path d="M0,0 L10,5 L0,10 z" fill="var(--line)" />
     </marker>
   </defs>
+
+  <rect x="0" y="0" width="980" height="400" rx="18" fill="#f6ebd9" />
+  <rect x="1" y="1" width="978" height="398" rx="17" fill="none"
+        stroke="#e7d5b6" stroke-width="2" />
 
   <!-- inputs -->
   <text class="eyebrow" x="18" y="40">WHAT GOES IN</text>
