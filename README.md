@@ -1,4 +1,6 @@
-<h1 align="center">daylog</h1>
+<h1 align="center">
+  <img alt="dayLog" src="docs/images/wordmark.svg" width="300">
+</h1>
 
 <p align="center"><b>Where did your day actually go?</b><br>
 A tiny local tool that remembers your work so you don't have to.</p>
@@ -19,13 +21,13 @@ You open Jira. Three tickets. That's… not the week you had. Where are the two 
 
 **That work is real. It just leaves no trace.**
 
-daylog quietly collects all of it — the stuff your tools know about *and* the stuff only you do — into one plain-text timeline on your laptop. Then it writes your standup, your weekly update, and eventually your promo doc.
+dayLog quietly collects all of it — the stuff your tools know about *and* the stuff only you do — into one plain-text timeline on your laptop. Then it writes your standup, your weekly update, and eventually your promo doc.
 
 ## The whole thing, start to finish
 
 ![daylog feature tour](docs/images/widget-demo.gif)
 
-*The widget is macOS. Everything it's doing — logging, gap detection, weekly rollups, the report — is the CLI underneath, and that runs anywhere Python does.*
+*The desktop widget shown here is macOS-only. Everything it's doing, though — logging, gap detection, weekly rollups, the report — is really the `dl` command underneath, so Linux and Windows get all of it from the terminal.*
 
 ---
 
@@ -48,7 +50,7 @@ That's the whole learning curve. One command. Everything else is optional.
 
 ## Everything it does
 
-![How daylog works: GitHub, Jira, calendar, Claude Code and your own one-liners flow into one local timeline, which produces the standup, reports, widget and morning brief](docs/images/at-a-glance.svg)
+![How dayLog works: GitHub, Jira, calendar, Claude Code and your own one-liners flow into one local timeline, which produces the standup, reports, widget and morning brief](docs/images/at-a-glance.svg)
 
 **Four sources fill it in on their own** — GitHub PRs you opened or reviewed; Jira tickets you moved and Confluence pages you touched; the meetings you actually attended; and Claude Code sessions, logged per project by a hook. You only ever type the fifth: the one-liners for work that leaves no paper trail.
 
@@ -68,7 +70,7 @@ Be honest about what standup is. Twelve people, ninety seconds each, half the ro
 
 And yet you still pay for it every morning — five minutes of scrolling Jira, Slack and your own branches, trying to reconstruct a day you already lived. The meeting is cheap. **The remembering is what costs you.**
 
-That's the part daylog deletes. Not the ritual — the reconstruction.
+That's the part dayLog deletes. Not the ritual — the reconstruction.
 
 ```
 $ dl standup --ai
@@ -92,7 +94,7 @@ Copy, paste, and you're done standing up. (On macOS the widget's **Standup** but
 
 The same recap is already sitting in your day report, with the hours attached to each line:
 
-![The Insights section of a daylog day report: a Since Friday and Today breakdown with durations and ticket keys against each item](docs/images/standup.png)
+![The Insights section of a dayLog day report: a Since Friday and Today breakdown with durations and ticket keys against each item](docs/images/standup.png)
 
 **You did not write, remember, or reconstruct any of it.** That's five minutes back, every single morning, on a meeting you were going to sit through anyway.
 
@@ -114,13 +116,13 @@ There are more, but you don't need them yet. `dl --help` when you do.
 
 ---
 
-## A day with daylog
+## A day with dayLog
 
 Every step has both a terminal and a no-terminal path. Use whichever is closer to your hands.
 
 **9:58 AM** — Standup in two minutes. Hit **Standup** on the widget and it's on your clipboard, or run `dl standup --ai`. You wrote nothing either way.
 
-**11:30 AM** — You merge a PR, close a ticket, sit through a meeting. daylog picks all three up on its own. You do nothing at all.
+**11:30 AM** — You merge a PR, close a ticket, sit through a meeting. dayLog picks all three up on its own. You do nothing at all.
 
 **2:00 PM** — A 40-minute hallway conversation that changed the whole approach. No ticket, no PR, no trace. Type it into the widget's log box without leaving what you're doing — or `dl log "convinced the team to drop the queue layer" -d 40`. Five seconds, then forget about it.
 
@@ -173,7 +175,7 @@ The CLI is plain Python and runs anywhere. macOS gets the desktop extras.
 ---
 
 <p align="center">
-If daylog saves you one Monday morning, ⭐ it so the next person finds it.
+If dayLog saves you one Monday morning, ⭐ it so the next person finds it.
 </p>
 
 <p align="center">

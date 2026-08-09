@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 168" role="img">
+  <title>dayLog</title>
+  <desc>The dayLog wordmark: "day" in cream and "Log" in amber on a dark rounded chip,
+  with an amber rule beneath and a terminal caret alongside.</desc>
+  <defs>
+    <!-- No prefers-color-scheme here on purpose. A self-switching wordmark
+         renders dark-on-dark wherever the host ignores the media query (GitHub's
+         theme toggle, IDE markdown previews), so the chip carries its own
+         background and the colours are fixed. -->
+    <linearGradient id="chip" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#221d33" />
+      <stop offset="1" stop-color="#14111d" />
+    </linearGradient>
+    <linearGradient id="hot" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2c572" />
+      <stop offset="1" stop-color="#e0a145" />
+    </linearGradient>
+    <style>
+      .mark {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Display',
+                     'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif;
+        font-size: 84px;
+        font-weight: 800;
+        letter-spacing: -3px;
+      }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="560" height="168" rx="30" fill="url(#chip)" />
+  <rect x="1.25" y="1.25" width="557.5" height="165.5" rx="29" fill="none"
+        stroke="#3a3350" stroke-width="2.5" />
+
+  <!-- textLength pins the wordmark to an exact 300px span (128..428) whatever
+       font the viewer substitutes, so the rule and caret sit against known
+       coordinates instead of guessed glyph metrics. -->
+  <text class="mark" x="278" y="98" text-anchor="middle"
+        textLength="300" lengthAdjust="spacingAndGlyphs">
+    <tspan fill="#eae7dd">day</tspan><tspan fill="url(#hot)">Log</tspan>
+  </text>
+
+  <rect x="128" y="126" width="300" height="7" rx="3.5" fill="#e0a145" />
+  <rect x="444" y="44" width="14" height="58" rx="3" fill="#e0a145" />
+</svg>
