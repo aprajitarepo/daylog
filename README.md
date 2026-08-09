@@ -13,7 +13,7 @@ A tiny local tool that remembers your work so you don't have to.</p>
 
 ---
 
-It's Friday. Your manager asks what you got done this week.
+It's 9:58 on Monday. Standup starts in two minutes. What did you actually do on Friday?
 
 You open Jira. Three tickets. That's… not the week you had. Where are the two hours you spent unblocking someone in a call? The debugging session that never became a PR? The design doc you talked through twice?
 
@@ -46,25 +46,33 @@ That's the whole learning curve. One command. Everything else is optional.
 
 ---
 
-## Tomorrow morning, this writes itself
+## The standup tax
+
+Be honest about what standup is. Twelve people, ninety seconds each, half the room on mute reading Slack. Nobody will remember your update by lunch.
+
+And yet you still pay for it every morning — five minutes of scrolling Jira, Slack and your own branches, trying to reconstruct a day you already lived. The meeting is cheap. **The remembering is what costs you.**
+
+That's the part daylog deletes. Not the ritual — the reconstruction.
 
 ```
 $ dl standup --ai
 
-Yesterday:
-• Paired with John on the log-investigation agent — got the timeline
-  reconstruction working end-to-end
-• Reviewed Ana's PR on the auth token refresh logic, left comments
-  on the retry backoff
-• Design review for the new onboarding flow (45 min, mostly alignment
-  on the progressive disclosure approach)
+Since Friday:
+• Shipped notifications v2 behind a flag (PLAT-245) — template
+  rendering and batching both landed
+• Reviewed Sam's PR on the retry backoff, left comments on the
+  dead-letter path
+• Design review for notifications v2 (1h, mostly alignment on
+  the batching window)
 
 Today:
-• Finishing the agent's error-handling path, then opening the PR
+• Finishing the rate limiter's config API, then opening the PR
 • Picking up the calendar sync bug — events with no end time crash the parser
 ```
 
-Copy. Paste. Done. You didn't write a word of it. (On macOS the widget's **Standup** button does the same thing and drops it straight on your clipboard.)
+One command, zero writing. On a Monday it says *"Since Friday"* and folds the whole weekend-adjacent stretch in on its own, so nothing quietly drops off the end of last week.
+
+Copy, paste, and you're done standing up. (On macOS the widget's **Standup** button does the same thing and drops it straight on your clipboard — no terminal at all.)
 
 That same recap is waiting at the bottom of your day report, with the numbers that back it up:
 
@@ -136,7 +144,7 @@ Every source lands in one plain-text timeline. Everything you get back is genera
 
 ## A day with daylog
 
-**9:14 AM** — `dl standup --ai`. Copy, paste, you're done standing up.
+**9:58 AM** — Standup in two minutes. `dl standup --ai`, copy, paste. You wrote nothing.
 
 **11:30 AM** — You merge a PR, close a ticket, sit through a meeting. daylog picks all three up on its own. You do nothing.
 
@@ -191,7 +199,7 @@ The CLI is plain Python and runs anywhere. macOS gets the desktop extras.
 ---
 
 <p align="center">
-If daylog saves you one Friday afternoon, ⭐ it so the next person finds it.
+If daylog saves you one Monday morning, ⭐ it so the next person finds it.
 </p>
 
 <p align="center">
