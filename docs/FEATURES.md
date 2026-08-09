@@ -358,6 +358,10 @@ dl view --no-open   # write ~/.daylog/state/view.html without opening a browser
 A properly-typeset page instead of squinting at terminal/widget output —
 built for the desktop widget's Report button, but works standalone too.
 
+<p align="center">
+  <img src="images/report-day.png" alt="dl view day report: captured hours, a category breakdown, a day-by-day bar for the previous period, and an Insights section with the standup recap" width="560">
+</p>
+
 The **day** view covers today plus the same "previous period" window as `dl
 standup --ai` — just yesterday most days, but Friday through today on a
 Sat/Sun/Mon report, so weekend-logged work isn't dropped

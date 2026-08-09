@@ -46,6 +46,22 @@ That's the whole learning curve. One command. Everything else is optional.
 
 ---
 
+## Everything it does
+
+![How daylog works: GitHub, Jira, calendar, Claude Code and your own one-liners flow into one local timeline, which produces the standup, reports, widget and morning brief](docs/images/at-a-glance.svg)
+
+**Four sources fill it in on their own** — GitHub PRs you opened or reviewed; Jira tickets you moved and Confluence pages you touched; the meetings you actually attended; and Claude Code sessions, logged per project by a hook. You only ever type the fifth: the one-liners for work that leaves no paper trail.
+
+**It notices what's missing.** Uncaptured time gets one gentle nudge in the evening — not a nag, and never a timer you have to remember to start.
+
+**Everything on the right is generated from that one file.** Standups, the day and week reports, the widget, the morning brief. Nothing lives anywhere else, and nothing is uploaded.
+
+A few things run on their own schedule: an evening checkpoint sweeps every source at 17:45, a morning brief lands in Notes.app or your inbox, and a one-time backfill pulls in history if you've already been working for weeks.
+
+→ [How each one works](docs/FEATURES.md)
+
+---
+
 ## The standup tax
 
 Be honest about what standup is. Twelve people, ninety seconds each, half the room on mute reading Slack. Nobody will remember your update by lunch.
@@ -74,15 +90,11 @@ One command, zero writing. On a Monday it says *"Since Friday"* and folds the wh
 
 Copy, paste, and you're done standing up. (On macOS the widget's **Standup** button does the same thing and drops it straight on your clipboard — no terminal at all.)
 
-That same recap is waiting at the bottom of your day report, with the numbers that back it up:
+The same recap is already sitting in your day report, with the hours attached to each line:
 
-![dl view day report, showing stats, day-by-day bars and the Insights standup](docs/images/report-day.png)
+![The Insights section of a daylog day report: a Since Friday and Today breakdown with durations and ticket keys against each item](docs/images/standup.png)
 
-And by Friday, the same data has already written the weekly version:
-
-![dl view --week HTML report](docs/images/report-week.png)
-
-Hours by category, what you actually shipped, day-by-day trends, meeting load, your longest focus block, which tickets you closed. Runs anywhere Python does.
+**You did not write, remember, or reconstruct any of it.** That's five minutes back, every single morning, on a meeting you were going to sit through anyway.
 
 ---
 
@@ -91,7 +103,7 @@ Hours by category, what you actually shipped, day-by-day trends, meeting load, y
 | Command | What it does |
 | --- | --- |
 | `dl log "..." -d 30` | Log something. This is 90% of daily use. |
-| `dl standup --ai` | Yesterday + today, ready to paste |
+| `dl standup --ai` | Your last working day + today, ready to paste |
 | `dl day` | What today looks like so far |
 | `dl week` | Your week at a glance |
 | `dl view --week` | Full HTML report in your browser |
@@ -102,61 +114,23 @@ There are more, but you don't need them yet. `dl --help` when you do.
 
 ---
 
-## Everything it does
-
-Every source lands in one plain-text timeline. Everything you get back is generated from that one timeline.
-
-![How daylog works: GitHub, Jira, calendar, Claude Code and your own one-liners flow into one local timeline, which produces the standup, reports, widget and morning brief](docs/images/at-a-glance.svg)
-
-**Capture — mostly without you**
-
-| | |
-| --- | --- |
-| **Claude Code sessions** | A hook logs what you worked on and for how long, per project, automatically |
-| **Calendar sweep** | Pulls the day's meetings in, skips all-day blocks, declines and your ignore-list |
-| **GitHub activity** | PRs you opened, reviewed, or commented on become entries |
-| **Jira + Confluence** | Tickets you moved and pages you edited or commented on |
-| **Gap detection** | Notices uncaptured time and asks you about it once, in the evening |
-| **One-time backfill** | Already been working for weeks? Pull the history in retroactively |
-
-**Log the rest in seconds**
-
-| | |
-| --- | --- |
-| **Widget text box** | Type one line, no terminal, no context switch *(macOS)* |
-| **Timer** | Start the stopwatch, stop it when you're done *(macOS)* |
-| **Spotlight / Shortcuts** | `dl quicklog` is built to be bound to a hotkey |
-| **Notes** | Quick P1s you can't afford to forget, sitting on the widget where you'll see them — and never counted as logged hours |
-
-**Get it back out**
-
-| | |
-| --- | --- |
-| **AI standups** | Yesterday + today as prose, not a tool dump |
-| **Weekly analytics** | Hours by category, top tickets, meeting load, focus blocks |
-| **Full HTML report** | The whole week in your browser, one click from the widget |
-| **Morning brief** | Tomorrow's plan waiting in Notes.app or your inbox *(macOS)* |
-| **Evening checkpoint** | Sweeps every source at 17:45 so the day closes itself |
-
-→ [How each one works](docs/FEATURES.md)
-
----
-
 ## A day with daylog
 
-**9:58 AM** — Standup in two minutes. `dl standup --ai`, copy, paste. You wrote nothing.
+Every step has both a terminal and a no-terminal path. Use whichever is closer to your hands.
 
-**11:30 AM** — You merge a PR, close a ticket, sit through a meeting. daylog picks all three up on its own. You do nothing.
+**9:58 AM** — Standup in two minutes. Hit **Standup** on the widget and it's on your clipboard, or run `dl standup --ai`. You wrote nothing either way.
 
-**2:00 PM** — A 40-minute hallway conversation that changed the whole approach. No ticket, no PR, no trace. You log it in five seconds and forget about it:
+**11:30 AM** — You merge a PR, close a ticket, sit through a meeting. daylog picks all three up on its own. You do nothing at all.
 
-```bash
-dl log "convinced the team to drop the queue layer" -d 40
-```
+**2:00 PM** — A 40-minute hallway conversation that changed the whole approach. No ticket, no PR, no trace. Type it into the widget's log box without leaving what you're doing — or `dl log "convinced the team to drop the queue layer" -d 40`. Five seconds, then forget about it.
 
-**6:30 PM** — A gentle nudge: *"3 hours unaccounted — what happened?"* You fill it in or you ignore it. Your call.
+**2:45 PM** — Someone asks you for something you must not drop. It goes in the widget's **Notes** tab (or `dl note "..."`), where you'll actually see it — and it never counts as logged hours.
 
-**Friday** — The weekly report. You didn't build it, you just open it.
+**4:10 PM** — Starting a long block? Tap the stopwatch on the widget instead of guessing the duration later.
+
+**6:30 PM** — A gentle nudge: *"3 hours unaccounted — what happened?"* Fill it in from the widget, or ignore it. Your call.
+
+**Friday** — Hit **Report**. The whole week — categories, focus blocks, meeting load, tickets closed — opens in your browser. You didn't build it, you just opened it.
 
 **Six months later** — Review season. You don't reconstruct anything. It's all just… there.
 
