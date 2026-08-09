@@ -1,88 +1,162 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 340" font-family="ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 400" role="img"
+     font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, system-ui, sans-serif">
   <title>How daylog works</title>
-  <desc>GitHub, Jira &amp; Confluence, Calendar, Claude Code, and manual entries all flow into daylog, which produces an AI standup, a weekly report, a desktop widget, and a morning brief.</desc>
+  <desc>GitHub, Jira and Confluence, your calendar, Claude Code sessions and your own one-line
+  entries all flow into a single plain-text timeline on your laptop. From that one timeline daylog
+  produces an AI standup, a day and week report, the desktop widget, and a morning brief.</desc>
   <defs>
     <style>
       :root {
         --ink: #1b1e1a;
         --muted: #6b6f66;
+        --faint: #8b8f86;
         --panel: #f7f6f0;
+        --panel-2: #fffefa;
         --line: #d9d6ca;
         --amber: #a8672a;
+        --track: #e7e4d8;
       }
       @media (prefers-color-scheme: dark) {
         :root {
           --ink: #eae7dd;
           --muted: #9aa19a;
+          --faint: #7d837c;
           --panel: #1c2023;
+          --panel-2: #14171a;
           --line: #33383b;
           --amber: #e2a94a;
+          --track: #2a2f33;
         }
       }
+      .eyebrow { fill: var(--faint); font-size: 11px; font-weight: 700; letter-spacing: 1.4px; }
       .pill { fill: var(--panel); stroke: var(--line); stroke-width: 1; }
-      .pill-in-label { fill: var(--ink); font-size: 13px; font-weight: 600; }
-      .pill-out { stroke-width: 2; stroke: var(--amber); }
-      .pill-out-label { fill: var(--amber); font-size: 13px; font-weight: 700; }
+      .pill-label { fill: var(--ink); font-size: 13.5px; font-weight: 600; }
+      .tag { fill: var(--faint); font-size: 10.5px; font-weight: 600; letter-spacing: 0.3px; }
+      .out { fill: var(--panel); stroke: var(--amber); stroke-width: 1.75; }
+      .out-label { fill: var(--amber); font-size: 13.5px; font-weight: 700; }
+      .out-sub { fill: var(--muted); font-size: 10.5px; font-weight: 500; }
       .link { fill: none; stroke: var(--line); stroke-width: 1.5; }
-      .node { fill: var(--panel); stroke: var(--amber); stroke-width: 1.75; }
-      .node-label { fill: var(--ink); font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
-      .node-dot { fill: var(--amber); }
+      .card { fill: var(--panel-2); stroke: var(--amber); stroke-width: 1.75; }
+      .card-title { fill: var(--ink); font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
+      .card-sub { fill: var(--muted); font-size: 11.5px; font-weight: 500; }
+      .day { fill: var(--muted); font-size: 10.5px; font-weight: 600; }
+      .track { fill: var(--track); }
+      .foot { fill: var(--faint); font-size: 10.5px; font-weight: 600;
+              font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
     </style>
-    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5"
+            orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="var(--line)" />
     </marker>
   </defs>
 
-  <!-- connectors: inputs -> daylog -->
-  <path class="link" marker-end="url(#arrow)" d="M216,70  C300,70  300,170 372,170" />
-  <path class="link" marker-end="url(#arrow)" d="M216,120 C300,120 300,170 372,170" />
-  <path class="link" marker-end="url(#arrow)" d="M216,170 C300,170 300,170 372,170" />
-  <path class="link" marker-end="url(#arrow)" d="M216,220 C300,220 300,170 372,170" />
-  <path class="link" marker-end="url(#arrow)" d="M216,270 C300,270 300,170 372,170" />
+  <!-- inputs -->
+  <text class="eyebrow" x="18" y="40">WHAT GOES IN</text>
 
-  <!-- connectors: daylog -> outputs -->
-  <path class="link" marker-end="url(#arrow)" d="M548,170 C620,170 620,83  704,83" />
-  <path class="link" marker-end="url(#arrow)" d="M548,170 C620,170 620,141 704,141" />
-  <path class="link" marker-end="url(#arrow)" d="M548,170 C620,170 620,199 704,199" />
-  <path class="link" marker-end="url(#arrow)" d="M548,170 C620,170 620,257 704,257" />
+  <path class="link" marker-end="url(#a)" d="M246,82  C285,82  285,200 322,200" />
+  <path class="link" marker-end="url(#a)" d="M246,134 C285,134 285,200 322,200" />
+  <path class="link" marker-end="url(#a)" d="M246,186 C285,186 285,200 322,200" />
+  <path class="link" marker-end="url(#a)" d="M246,238 C285,238 285,200 322,200" />
+  <path class="link" marker-end="url(#a)" d="M246,290 C285,290 285,200 322,200" />
 
-  <!-- input pills -->
   <g>
-    <rect class="pill" x="16" y="52" width="200" height="36" rx="6" />
-    <text class="pill-in-label" x="116" y="75" text-anchor="middle">GitHub PRs</text>
+    <rect class="pill" x="18" y="62" width="228" height="40" rx="8" />
+    <text class="pill-label" x="34" y="80">GitHub PRs</text>
+    <text class="tag" x="34" y="94">opened · reviewed · commented</text>
 
-    <rect class="pill" x="16" y="102" width="200" height="36" rx="6" />
-    <text class="pill-in-label" x="116" y="125" text-anchor="middle">Jira &amp; Confluence</text>
+    <rect class="pill" x="18" y="114" width="228" height="40" rx="8" />
+    <text class="pill-label" x="34" y="132">Jira &amp; Confluence</text>
+    <text class="tag" x="34" y="146">tickets moved · pages edited</text>
 
-    <rect class="pill" x="16" y="152" width="200" height="36" rx="6" />
-    <text class="pill-in-label" x="116" y="175" text-anchor="middle">Calendar</text>
+    <rect class="pill" x="18" y="166" width="228" height="40" rx="8" />
+    <text class="pill-label" x="34" y="184">Calendar</text>
+    <text class="tag" x="34" y="198">the meetings you actually attended</text>
 
-    <rect class="pill" x="16" y="202" width="200" height="36" rx="6" />
-    <text class="pill-in-label" x="116" y="225" text-anchor="middle">Claude Code</text>
+    <rect class="pill" x="18" y="218" width="228" height="40" rx="8" />
+    <text class="pill-label" x="34" y="236">Claude Code</text>
+    <text class="tag" x="34" y="250">sessions, per project, via a hook</text>
 
-    <rect class="pill" x="16" y="252" width="200" height="36" rx="6" />
-    <text class="pill-in-label" x="116" y="275" text-anchor="middle">Manual entries</text>
+    <rect class="pill" x="18" y="270" width="228" height="40" rx="8" />
+    <text class="pill-label" x="34" y="288">Your one-liners</text>
+    <text class="tag" x="34" y="302">the hallway call with no paper trail</text>
   </g>
 
-  <!-- center node -->
+  <text class="tag" x="18" y="334">the top four arrive on their own.</text>
+  <text class="tag" x="18" y="350">you only ever type the last one.</text>
+
+  <!-- the timeline -->
   <g>
-    <rect class="node" x="372" y="135" width="176" height="70" rx="8" />
-    <circle class="node-dot" cx="418" cy="170" r="4" />
-    <text class="node-label" x="466" y="177" text-anchor="middle">daylog</text>
+    <rect class="card" x="322" y="62" width="332" height="276" rx="12" />
+    <text class="card-title" x="346" y="96">one local timeline</text>
+    <text class="card-sub" x="346" y="115">every source, one file per day</text>
+
+    <!-- Mon -->
+    <text class="day" x="346" y="152">Mon</text>
+    <rect class="track" x="386" y="141" width="244" height="14" rx="4" />
+    <rect x="386" y="141" width="118" height="14" rx="4" fill="#7dd3fc" />
+    <rect x="506" y="141" width="52"  height="14" rx="4" fill="#fca5a5" />
+    <rect x="560" y="141" width="70"  height="14" rx="4" fill="#c4b5fd" />
+
+    <!-- Tue -->
+    <text class="day" x="346" y="184">Tue</text>
+    <rect class="track" x="386" y="173" width="244" height="14" rx="4" />
+    <rect x="386" y="173" width="152" height="14" rx="4" fill="#7dd3fc" />
+    <rect x="540" y="173" width="44"  height="14" rx="4" fill="#fcd34d" />
+    <rect x="586" y="173" width="44"  height="14" rx="4" fill="#fca5a5" />
+
+    <!-- Wed -->
+    <text class="day" x="346" y="216">Wed</text>
+    <rect class="track" x="386" y="205" width="244" height="14" rx="4" />
+    <rect x="386" y="205" width="88"  height="14" rx="4" fill="#7dd3fc" />
+    <rect x="476" y="205" width="62"  height="14" rx="4" fill="#fca5a5" />
+    <rect x="540" y="205" width="90"  height="14" rx="4" fill="#fcd34d" />
+
+    <!-- Thu -->
+    <text class="day" x="346" y="248">Thu</text>
+    <rect class="track" x="386" y="237" width="244" height="14" rx="4" />
+    <rect x="386" y="237" width="170" height="14" rx="4" fill="#7dd3fc" />
+    <rect x="558" y="237" width="38"  height="14" rx="4" fill="#c4b5fd" />
+    <rect x="598" y="237" width="32"  height="14" rx="4" fill="#fcd34d" />
+
+    <!-- legend -->
+    <g>
+      <circle cx="350" cy="278" r="4" fill="#7dd3fc" />
+      <text class="tag" x="360" y="282">coding</text>
+      <circle cx="416" cy="278" r="4" fill="#fca5a5" />
+      <text class="tag" x="426" y="282">meeting</text>
+      <circle cx="490" cy="278" r="4" fill="#fcd34d" />
+      <text class="tag" x="500" y="282">discussion</text>
+      <circle cx="578" cy="278" r="4" fill="#c4b5fd" />
+      <text class="tag" x="588" y="282">review</text>
+    </g>
+
+    <text class="foot" x="346" y="314">~/.daylog/data/*.jsonl</text>
+    <text class="tag" x="346" y="330">plain text · your laptop · no cloud, no account</text>
   </g>
 
-  <!-- output pills -->
+  <!-- outputs -->
+  <text class="eyebrow" x="730" y="40">WHAT COMES OUT</text>
+
+  <path class="link" marker-end="url(#a)" d="M654,200 C692,200 692,90  728,90" />
+  <path class="link" marker-end="url(#a)" d="M654,200 C692,200 692,163 728,163" />
+  <path class="link" marker-end="url(#a)" d="M654,200 C692,200 692,236 728,236" />
+  <path class="link" marker-end="url(#a)" d="M654,200 C692,200 692,309 728,309" />
+
   <g>
-    <rect class="pill pill-out" x="704" y="63" width="200" height="40" rx="6" />
-    <text class="pill-out-label" x="804" y="88" text-anchor="middle">AI Standup</text>
+    <rect class="out" x="728" y="66" width="234" height="48" rx="8" />
+    <text class="out-label" x="746" y="87">AI standup</text>
+    <text class="out-sub" x="746" y="103">yesterday + today, ready to paste</text>
 
-    <rect class="pill pill-out" x="704" y="121" width="200" height="40" rx="6" />
-    <text class="pill-out-label" x="804" y="146" text-anchor="middle">Weekly Report</text>
+    <rect class="out" x="728" y="139" width="234" height="48" rx="8" />
+    <text class="out-label" x="746" y="160">Day &amp; week reports</text>
+    <text class="out-sub" x="746" y="176">categories, focus blocks, tickets closed</text>
 
-    <rect class="pill pill-out" x="704" y="179" width="200" height="40" rx="6" />
-    <text class="pill-out-label" x="804" y="204" text-anchor="middle">Desktop Widget</text>
+    <rect class="out" x="728" y="212" width="234" height="48" rx="8" />
+    <text class="out-label" x="746" y="233">Desktop widget</text>
+    <text class="out-sub" x="746" y="249">today's hours, notes, log box</text>
 
-    <rect class="pill pill-out" x="704" y="237" width="200" height="40" rx="6" />
-    <text class="pill-out-label" x="804" y="262" text-anchor="middle">Morning Brief</text>
+    <rect class="out" x="728" y="285" width="234" height="48" rx="8" />
+    <text class="out-label" x="746" y="306">Morning brief</text>
+    <text class="out-sub" x="746" y="322">tomorrow's plan, waiting for you</text>
   </g>
 </svg>

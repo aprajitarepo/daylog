@@ -1,43 +1,52 @@
-# daylog
+<h1 align="center">daylog</h1>
 
-[![Website](https://img.shields.io/badge/website-aparajita--bits.github.io%2Fdaylog-a8672a)](https://aparajita-bits.github.io/daylog/)
-[![CI](https://github.com/aparajita-bits/daylog/actions/workflows/ci.yml/badge.svg)](https://github.com/aparajita-bits/daylog/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
-![macOS-first](https://img.shields.io/badge/platform-macOS--first-lightgrey.svg)
+<p align="center"><b>Where did your day actually go?</b><br>
+A tiny local tool that remembers your work so you don't have to.</p>
 
-Your tools already know what you did today. But none of them know what you *actually* did — the hallway debug session, the 40-minute call that had no ticket, the three hours explaining the same architecture twice. That work disappears. By review season, you're reconstructing months from memory and Jira links.
-
-daylog captures it all — auto-pulled and manual — into one local timeline. The same data gives you a standup this morning, a report this Friday, and a complete work history by review season — without ever sitting down to write any of it.
-
-![daylog at a glance](docs/images/at-a-glance.svg)
-
----
-
-## How it works
-
-1. **It watches your tools** — GitHub PRs, Jira tickets, calendar meetings, Claude Code sessions get pulled in automatically
-2. **You add the rest** — one-line entries for anything without a paper trail
-3. **It fills gaps** — a gentle evening nudge: "3 hours unaccounted, what happened?"
-4. **It writes for you** — AI turns raw entries into polished summaries, not tool dumps
-5. **It accumulates** — days become weeks become months of structured history
-6. **It stays on your machine** — plain text files, no cloud, no account, no telemetry
+<p align="center">
+<a href="https://aparajita-bits.github.io/daylog/"><img src="https://img.shields.io/badge/website-aparajita--bits.github.io%2Fdaylog-a8672a" alt="Website"></a>
+<a href="https://github.com/aparajita-bits/daylog/actions/workflows/ci.yml"><img src="https://github.com/aparajita-bits/daylog/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a>
+<img src="https://img.shields.io/badge/python-3.11%2B-blue.svg" alt="Python 3.11+">
+<img src="https://img.shields.io/badge/platform-macOS--first-lightgrey.svg" alt="macOS-first">
+</p>
 
 ---
 
-## What it gives you
+It's Friday. Your manager asks what you got done this week.
 
-### Your data, always visible
+You open Jira. Three tickets. That's… not the week you had. Where are the two hours you spent unblocking someone in a call? The debugging session that never became a PR? The design doc you talked through twice?
 
-![daylog desktop widget](docs/images/widget-week.png)
+**That work is real. It just leaves no trace.**
 
-![dl view --week HTML report](docs/images/report-week.png)
+daylog quietly collects all of it — the stuff your tools know about *and* the stuff only you do — into one plain-text timeline on your laptop. Then it writes your standup, your weekly update, and eventually your promo doc.
 
-A desktop widget shows today's captured hours and category breakdown alongside your native macOS widgets. Need more detail? One click opens a full weekly report — hours by category, top items, day-by-day trends, focus blocks. No command to remember.
+## The whole thing, start to finish
 
-### A standup ready to paste
+![daylog feature tour](docs/images/widget-demo.gif)
 
-One command in the morning. No scrambling, no checking three tools. Copy, paste, done.
+*The widget is macOS. Everything it's doing — logging, gap detection, weekly rollups, the report — is the CLI underneath, and that runs anywhere Python does.*
+
+---
+
+## Try it in 60 seconds
+
+```bash
+git clone https://github.com/aparajita-bits/daylog.git
+cd daylog && ./install.sh
+```
+
+Then live your normal day:
+
+```bash
+dl log "debugged the webhook retry storm with Priya" -d 45
+```
+
+That's the whole learning curve. One command. Everything else is optional.
+
+---
+
+## Tomorrow morning, this writes itself
 
 ```
 $ dl standup --ai
@@ -55,58 +64,135 @@ Today:
 • Picking up the calendar sync bug — events with no end time crash the parser
 ```
 
-### Notes that don't pollute your log
+Copy. Paste. Done. You didn't write a word of it. (On macOS the widget's **Standup** button does the same thing and drops it straight on your clipboard.)
 
-Not everything is time-tracked work. `dl note "follow up with Ana on the retry backoff"` jots down a quick action item, kept in its own list (`dl notes`) — separate from the day's logged entries, so standups and reports stay about what you actually worked on, not your to-dos.
+That same recap is waiting at the bottom of your day report, with the numbers that back it up:
 
-### A work history that builds itself
+![dl view day report, showing stats, day-by-day bars and the Insights standup](docs/images/report-day.png)
 
-Every day adds a layer. After a few months: a searchable, structured record of everything you shipped, reviewed, discussed, and debugged — ready for a promo doc, a 1:1, or a "what did I do in Q2?" moment.
+And by Friday, the same data has already written the weekly version:
 
----
+![dl view --week HTML report](docs/images/report-week.png)
 
-## Platform support
-
-The core CLI is pure Python and works everywhere. macOS gets the extras:
-
-| Feature | macOS | Linux/Windows |
-| --- | --- | --- |
-| Core CLI + AI standups | ✅ | ✅ |
-| GitHub / Jira / Confluence sync | ✅ | ✅ |
-| Calendar sync (Outlook backend) | ✅ | ✅ |
-| Calendar sync (Calendar.app) | ✅ | ❌ |
-| Desktop widget (Übersicht) | ✅ | ❌ |
-| Morning brief → Notes.app | ✅ | ❌ (use email) |
-| Gap-fill reminders (launchd) | ✅ | ⚠️ cron equivalent |
-
-→ [Full platform details](docs/PLATFORM.md)
+Hours by category, what you actually shipped, day-by-day trends, meeting load, your longest focus block, which tickets you closed. Runs anywhere Python does.
 
 ---
 
-## Get started
+## The commands you'll actually use
+
+| Command | What it does |
+| --- | --- |
+| `dl log "..." -d 30` | Log something. This is 90% of daily use. |
+| `dl standup --ai` | Yesterday + today, ready to paste |
+| `dl day` | What today looks like so far |
+| `dl week` | Your week at a glance |
+| `dl view --week` | Full HTML report in your browser |
+| `dl note "..."` | Park a P1 you must not forget — shown on the widget, never counted as logged hours |
+| `dl fill` | Fill in the gaps it spotted |
+
+There are more, but you don't need them yet. `dl --help` when you do.
+
+---
+
+## Everything it does
+
+Every source lands in one plain-text timeline. Everything you get back is generated from that one timeline.
+
+![How daylog works: GitHub, Jira, calendar, Claude Code and your own one-liners flow into one local timeline, which produces the standup, reports, widget and morning brief](docs/images/at-a-glance.svg)
+
+**Capture — mostly without you**
+
+| | |
+| --- | --- |
+| **Claude Code sessions** | A hook logs what you worked on and for how long, per project, automatically |
+| **Calendar sweep** | Pulls the day's meetings in, skips all-day blocks, declines and your ignore-list |
+| **GitHub activity** | PRs you opened, reviewed, or commented on become entries |
+| **Jira + Confluence** | Tickets you moved and pages you edited or commented on |
+| **Gap detection** | Notices uncaptured time and asks you about it once, in the evening |
+| **One-time backfill** | Already been working for weeks? Pull the history in retroactively |
+
+**Log the rest in seconds**
+
+| | |
+| --- | --- |
+| **Widget text box** | Type one line, no terminal, no context switch *(macOS)* |
+| **Timer** | Start the stopwatch, stop it when you're done *(macOS)* |
+| **Spotlight / Shortcuts** | `dl quicklog` is built to be bound to a hotkey |
+| **Notes** | Quick P1s you can't afford to forget, sitting on the widget where you'll see them — and never counted as logged hours |
+
+**Get it back out**
+
+| | |
+| --- | --- |
+| **AI standups** | Yesterday + today as prose, not a tool dump |
+| **Weekly analytics** | Hours by category, top tickets, meeting load, focus blocks |
+| **Full HTML report** | The whole week in your browser, one click from the widget |
+| **Morning brief** | Tomorrow's plan waiting in Notes.app or your inbox *(macOS)* |
+| **Evening checkpoint** | Sweeps every source at 17:45 so the day closes itself |
+
+→ [How each one works](docs/FEATURES.md)
+
+---
+
+## A day with daylog
+
+**9:14 AM** — `dl standup --ai`. Copy, paste, you're done standing up.
+
+**11:30 AM** — You merge a PR, close a ticket, sit through a meeting. daylog picks all three up on its own. You do nothing.
+
+**2:00 PM** — A 40-minute hallway conversation that changed the whole approach. No ticket, no PR, no trace. You log it in five seconds and forget about it:
 
 ```bash
-git clone https://github.com/aparajita-bits/daylog.git
-cd daylog && ./install.sh
+dl log "convinced the team to drop the queue layer" -d 40
 ```
 
-→ [Full install guide](docs/INSTALL.md) — manual path, pipx vs venv, what's optional, platform setup
+**6:30 PM** — A gentle nudge: *"3 hours unaccounted — what happened?"* You fill it in or you ignore it. Your call.
+
+**Friday** — The weekly report. You didn't build it, you just open it.
+
+**Six months later** — Review season. You don't reconstruct anything. It's all just… there.
 
 ---
 
-## Documentation
+## Yours, and only yours
 
-| Doc | What's in it |
+Plain text files on your machine. No cloud, no account, no telemetry, no signup. `cat` them if you're curious. Delete them if you're done.
+
+---
+
+## Does it work on my machine?
+
+The CLI is plain Python and runs anywhere. macOS gets the desktop extras.
+
+| | macOS | Linux / Windows |
+| --- | --- | --- |
+| CLI + AI standups | ✅ | ✅ |
+| GitHub / Jira / Confluence sync | ✅ | ✅ |
+| Calendar sync (Outlook) | ✅ | ✅ |
+| Calendar sync (Calendar.app) | ✅ | ❌ |
+| Desktop widget | ✅ | ❌ |
+| Morning brief → Notes.app | ✅ | ❌ (email instead) |
+| Evening gap-fill nudge | ✅ | ⚠️ via cron |
+
+→ [Platform details](docs/PLATFORM.md) · [Full install guide](docs/INSTALL.md)
+
+---
+
+## Go deeper
+
+| Doc | What's inside |
 | --- | --- |
-| [Install guide](docs/INSTALL.md) | Full install walkthrough, quickstart commands, what's optional |
-| [Features](docs/FEATURES.md) | Deep-dives: Claude Code hooks, calendar sync, notes/action items, evening checkpoint, gap-fill, widget |
-| [Configuration](docs/CONFIGURATION.md) | Every `config.yaml` key, what it does, defaults |
-| [Architecture](docs/ARCHITECTURE.md) | Repo layout, data model, hook design, JSONL schema |
-| [Contributing](CONTRIBUTING.md) | How to contribute, CI, issue templates |
+| [Install](docs/INSTALL.md) | Full walkthrough, pipx vs venv, what's optional |
+| [Features](docs/FEATURES.md) | Claude Code hooks, calendar sync, checkpoints, gap-fill, widget |
+| [Configuration](docs/CONFIGURATION.md) | Every `config.yaml` key and what it does |
+| [Architecture](docs/ARCHITECTURE.md) | Repo layout, data model, JSONL schema |
+| [Contributing](CONTRIBUTING.md) | PRs welcome — here's how |
 
 ---
 
-## Star History
+<p align="center">
+If daylog saves you one Friday afternoon, ⭐ it so the next person finds it.
+</p>
 
 <p align="center">
   <a href="https://star-history.com/#aparajita-bits/daylog&Date">
