@@ -1,55 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 150" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 116" role="img">
   <title>dayLog</title>
-  <desc>The dayLog wordmark: "day" in ink, and "Log" sitting on a hand-drawn amber
-  highlighter stroke.</desc>
+  <desc>The dayLog wordmark: "day" in deep terracotta and "Log" in warm amber,
+  followed by a small amber square.</desc>
   <defs>
-    <!-- No prefers-color-scheme, deliberately. A self-switching wordmark renders
-         dark-on-dark wherever the host ignores the media query (GitHub's theme
-         toggle, IDE markdown previews), so the mark carries its own warm paper
-         and every colour is fixed. -->
-    <linearGradient id="marker" x1="0" y1="0" x2="1" y2="0.35">
-      <stop offset="0" stop-color="#ffc84f" />
-      <stop offset="0.5" stop-color="#fbb03a" />
-      <stop offset="1" stop-color="#f59e2c" />
-    </linearGradient>
     <style>
       .mark {
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Display',
                      'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif;
-        font-size: 80px;
+        font-size: 86px;
         font-weight: 800;
-        letter-spacing: -2.5px;
+        letter-spacing: -3px;
       }
     </style>
   </defs>
 
-  <rect x="0" y="0" width="500" height="150" rx="26" fill="#fdf8ef" />
+  <!-- No background and no prefers-color-scheme, deliberately: a box clashes
+       with whatever the page is, and a self-switching mark renders dark-on-dark
+       wherever the host ignores the media query (GitHub's theme toggle, IDE
+       previews). Instead the two tones are picked so the pair always reads:
+       #b2661c carries it on light backgrounds, #e8a34a on dark ones, and the
+       emphasis simply shifts between themes.
 
-  <!-- The highlighter pass: near-straight edges with a little waviness, a chisel
-       slant at each end, and overshoot past the word the way a real marker
-       overruns. Tilted a touch so it never reads as a rectangle. -->
-  <g transform="rotate(-1.6 320 76)" opacity="0.93">
-    <path d="M231,41
-             C280,36 330,39 404,35
-             C410,37 414,42 415,50
-             C417,70 416,90 413,108
-             C412,114 408,118 402,119
-             C330,123 276,120 233,115
-             C227,114 224,110 224,104
-             C223,86 224,66 226,48
-             C227,44 228,42 231,41 Z"
-          fill="url(#marker)" />
-    <!-- second pass, where a marker overlaps its own stroke -->
-    <path d="M236,44 C286,40 332,42 400,39 C402,50 402,58 402,64
-             C330,68 280,66 231,63 C231,55 233,48 236,44 Z"
-          fill="#ffd271" opacity="0.55" />
-  </g>
-
-  <!-- textLength pins the wordmark to an exact 300px span (100..400) whatever
-       font the viewer substitutes, so the stroke lands on "Log" instead of
-       drifting with glyph metrics. -->
-  <text class="mark" x="250" y="92" text-anchor="middle"
+       textLength pins the mark to an exact 300px span so the trailing square
+       lands consistently whatever font the viewer substitutes. -->
+  <text class="mark" x="200" y="84" text-anchor="middle"
         textLength="300" lengthAdjust="spacingAndGlyphs">
-    <tspan fill="#33240f">day</tspan><tspan fill="#2a1c08">Log</tspan>
+    <tspan fill="#b2661c">day</tspan><tspan fill="#e8a34a">Log</tspan>
   </text>
+
+  <rect x="368" y="60" width="20" height="20" rx="5" fill="#e8a34a" />
 </svg>
