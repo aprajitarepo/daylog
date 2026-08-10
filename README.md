@@ -60,21 +60,6 @@ That's the whole learning curve.
 
 Twelve people, ninety seconds each, half the room on mute reading Slack. Nobody remembers your update by lunch — and you still spent five minutes beforehand reconstructing a day you already lived. **The meeting is cheap. The remembering is what costs you.**
 
-```
-$ dl standup --ai
-
-Since Friday:
-• Shipped notifications v2 behind a flag (PLAT-245) — template
-  rendering and batching both landed
-• Reviewed Sam's PR on the retry backoff, left comments on the
-  dead-letter path
-• Design review for notifications v2 (1h)
-
-Today:
-• Finishing the rate limiter's config API, then opening the PR
-• Picking up the calendar sync bug — events with no end time crash the parser
-```
-
 **Two ways to get it — neither of them writing:**
 
 | | |
@@ -88,7 +73,7 @@ On a Monday it says *"Since Friday"* and folds the weekend in, so nothing drops 
 
 ![The Insights section of a dayLog day report: a Since Friday and Today breakdown with durations and ticket keys against each item](docs/images/standup.png)
 
-**You didn't write, remember, or reconstruct any of it.**
+**You didn't write, remember, or reconstruct any of it.** That's the plain version; `--ai` reads it back as prose instead of a list.
 
 ---
 
