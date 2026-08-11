@@ -26,11 +26,23 @@ Steps:
 3. **Jira**: find the user's Jira account via the Atlassian MCP connector's
    `atlassianUserInfo` (or `lookupJiraAccountId`) if it isn't already known,
    then query for issues transitioned, commented on, or worked on **today**
-   (not a longer window) with `searchJiraIssuesUsingJql`, e.g.:
+   (not a longer window) with `searchJiraIssuesUsingJql`. Jira Cloud JQL has
+   no `commentedBy` operator, so widen on involvement instead — commenting
+   auto-adds you as a watcher unless Autowatch is off:
    ```
-   assignee = currentUser() AND updated >= startOfDay() ORDER BY updated DESC
+   (assignee = currentUser() OR reporter = currentUser()
+    OR watcher = currentUser() OR worklogAuthor = currentUser())
+   AND updated >= startOfDay() ORDER BY updated DESC
    ```
-   For each matching issue, build one JSON object:
+   That query intentionally returns issues **other people** touched as well,
+   so only emit an object where *this user* did something today. Per issue:
+   - a status transition **by this user** today → one object, using the
+     changelog entry's own timestamp, and `"action": "transitioned to <status>"`
+   - otherwise a comment **by this user** today → one object, using the
+     comment's `created` time and `"action": "commented"`
+   - otherwise nothing — skip the issue. Do not fall back to the issue's
+     `updated` timestamp; on this query that would log tickets somebody else
+     touched while the user merely watches them.
    ```json
    {
      "key": "AXON-1234",
@@ -39,12 +51,13 @@ Steps:
      "action": "transitioned to Done"
    }
    ```
-   Use the issue's `updated` timestamp for `transitioned_at`, and the issue
-   summary for `summary`. Only use facts returned by the MCP calls — don't
-   guess at ticket content or fabricate timestamps for issues the query
-   didn't return. An empty result is valid — report zero and move on, don't
-   retry with a broader query. Collect all objects into a JSON array and
-   pipe it into (via the Bash tool):
+   Use the issue summary for `summary`. Prefer the real changelog/comment
+   timestamp over the issue's `updated` field — `updated` reflects whatever
+   happened last, which is often not the thing the user did. Only use facts
+   returned by the MCP calls — don't guess at ticket content or fabricate
+   timestamps for issues the query didn't return. An empty result is valid —
+   report zero and move on, don't retry with a broader query. Collect all
+   objects into a JSON array and pipe it into (via the Bash tool):
    ```
    dl import-events --source jira
    ```

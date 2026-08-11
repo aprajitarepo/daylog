@@ -3,12 +3,16 @@ Backfill Jira ticket activity into daylog for the last N days (default 7 — che
 Steps:
 
 1. Find the user's Jira account: use the Atlassian MCP connector's `atlassianUserInfo` (or `lookupJiraAccountId`) to resolve the current account ID if it isn't already known.
-2. Query for issues the user transitioned or logged work on in the last N days. Use `searchJiraIssuesUsingJql` with something like:
+2. Query for issues the user transitioned, commented on, or logged work on in the last N days. Jira Cloud JQL has no `commentedBy` operator (that is a ScriptRunner function), so widen on involvement instead — commenting auto-adds the user as a watcher unless Autowatch is off. Use `searchJiraIssuesUsingJql` with:
    ```
-   assignee = currentUser() AND updated >= -Nd ORDER BY updated DESC
+   (assignee = currentUser() OR reporter = currentUser()
+    OR watcher = currentUser() OR worklogAuthor = currentUser())
+   AND updated >= -Nd ORDER BY updated DESC
    ```
-   Also consider issues where the user added a worklog or comment in the window, not just ones assigned to them — use `getJiraIssueRemoteIssueLinks` / worklog fields if useful context, but keep the JQL query itself simple and fast.
-3. For each matching issue, build one JSON object:
+3. That query intentionally returns issues **other people** touched too, so only emit an object where *this user* did something in the window. Per issue:
+   - a status transition **by this user** → one object, using that changelog entry's own timestamp and `"action": "transitioned to <status>"`
+   - otherwise a comment **by this user** → one object, using the comment's `created` time and `"action": "commented"`
+   - otherwise skip the issue. Do not fall back to the issue's `updated` timestamp on this query — that would log tickets somebody else touched while the user merely watches them.
    ```json
    {
      "key": "AXON-1234",
@@ -17,7 +21,7 @@ Steps:
      "action": "transitioned to Done"
    }
    ```
-   Use the issue's `updated` timestamp (or the specific transition/worklog timestamp if you queried it) for `transitioned_at`. Use the issue summary for `summary`.
+   Use the issue summary for `summary`. Prefer the real changelog/comment timestamp over the issue's `updated` field — `updated` reflects whatever happened last, which is often not the thing the user did.
 4. Collect all objects into a JSON array and pipe it into:
    ```
    dl import-events --source jira
