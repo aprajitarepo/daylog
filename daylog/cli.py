@@ -602,6 +602,38 @@ def edit(
 
 
 @app.command()
+def doctor():
+    """Report what each integration can actually reach.
+
+    Every capture path fails soft — an unauthenticated `gh`, an ungranted
+    Atlassian site and a genuinely quiet day all look like "0 entries". This
+    prints the difference. Read-only.
+    """
+    from daylog.doctor import FAIL, OK, SKIP, WARN, run_checks
+
+    marks = {OK: "[green]ok[/green]", WARN: "[yellow]warn[/yellow]",
+             FAIL: "[red]fail[/red]", SKIP: "[dim]--[/dim]"}
+    checks = run_checks(load_config())
+
+    table = Table(show_header=True, header_style="bold")
+    table.add_column("")
+    table.add_column("check")
+    table.add_column("detail")
+    for c in checks:
+        table.add_row(marks[c.status], c.name, rich_escape(c.detail))
+    console.print(table)
+
+    fixes = [c for c in checks if c.fix and c.status in (FAIL, WARN, SKIP)]
+    if fixes:
+        console.print("\n[bold]suggested:[/bold]")
+        for c in fixes:
+            console.print(f"  {c.name}: [cyan]{rich_escape(c.fix)}[/cyan]")
+
+    if any(c.status == FAIL for c in checks):
+        raise typer.Exit(1)
+
+
+@app.command()
 def config():
     """Open the config file in $EDITOR."""
     load_config()  # ensure it exists

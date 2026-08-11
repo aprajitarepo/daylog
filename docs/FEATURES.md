@@ -224,6 +224,23 @@ dl checkpoint            # calendar + GitHub PRs (authored/reviewed/commented) +
    timer. Prefer to review what it's about to import first? Leave this off
    and run `/daylog-backfill-jira` yourself instead.
 
+   **Or skip the tradeoff entirely.** `scripts/jira-sync.sh` does the same
+   pull over the plain Jira REST API with an account API token, so unattended
+   sync needs no permission bypass at all:
+
+   ```bash
+   ./scripts/jira-sync.sh setup    # site(s), email, token -> Keychain
+   ./scripts/jira-sync.sh sync     # -> dl import-events --source jira
+   ```
+
+   It also fixes two things the MCP path can't guarantee. It filters the
+   changelog by *your* account id, so a ticket a bot or a colleague touched
+   never becomes your entry — a real hazard, since Jira automations that bump
+   a field nightly would otherwise log you an hour a day on a ticket you only
+   watch. And it queries **every** configured site, reporting any it can't
+   reach, rather than returning a quiet zero when a site was never granted.
+   One Atlassian API token is account-level, so it covers all your sites.
+
 After all three, it regenerates today's AI summary (`dl summary --ai`) so
 it reflects the newly-pulled data.
 

@@ -20,6 +20,28 @@ loop: run `dl calendar-sync` once yourself (macOS will prompt for Calendar
 access), and set up the [Shortcuts.app quick-entry flow](../shortcuts/README.md)
 (~3 min, GUI-only, can't be scripted).
 
+## Connecting your tools
+
+Each source needs its own one-time auth. Every one of them **fails soft** —
+an unauthenticated source contributes nothing rather than erroring — so run
+`dl doctor` afterwards to see what's actually reachable.
+
+| Source | One-time setup |
+| --- | --- |
+| **GitHub** | `gh auth login` — needs the `repo` and `read:org` scopes. Without this, PR capture silently logs nothing. |
+| **Jira / Confluence** | Either the Atlassian MCP connector in Claude Code (zero setup, but see [the unattended tradeoff](FEATURES.md#evening-checkpoint)), or `./scripts/jira-sync.sh setup` for a deterministic path that needs no permission bypass. |
+| **Calendar** | `dl calendar-sync` once, and approve the macOS prompt. |
+| **Claude Code** | `python3 hooks/install_hooks.py` (install.sh offers this). |
+
+```bash
+dl doctor     # what each integration can actually reach
+```
+
+Two gotchas worth knowing for GitHub: `gh` supports multiple hosts but daylog
+queries the **default** one, so GitHub Enterprise work needs that host set as
+default; and org repos behind SAML SSO need the token authorized for the org,
+or searches quietly return fewer results.
+
 Once installed, try it out:
 
 ```bash

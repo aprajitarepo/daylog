@@ -52,7 +52,9 @@ That's the whole learning curve.
 
 **Everything on the right comes from that one file** — and nothing is uploaded.
 
-→ [How each one works](docs/FEATURES.md)
+Each source needs a one-time connection (`gh auth login`, an Atlassian connector or API token, Calendar access), and every one of them fails soft. So **`dl doctor`** reports what's actually reachable, rather than letting a disconnected source look like a quiet day.
+
+→ [How each one works](docs/FEATURES.md) · [Connecting your tools](docs/INSTALL.md#connecting-your-tools)
 
 ---
 
@@ -87,6 +89,7 @@ On a Monday it says *"Since Friday"* and folds the weekend in, so nothing drops 
 | `dl view --week` | Full HTML report in your browser |
 | `dl note "..."` | A P1 you must not forget — shown on the widget, never logged as hours |
 | `dl fill` | Fill in the gaps it spotted |
+| `dl doctor` | What each integration can actually reach |
 
 Each has a macOS widget equivalent, plus a **Notes** tab and a stopwatch. `dl --help` for the rest.
 
