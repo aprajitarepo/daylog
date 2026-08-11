@@ -21,9 +21,11 @@ You open Jira. Three tickets. That's… not the week you had. Where are the two 
 
 **That work is real. It just leaves no trace.** dayLog collects all of it — what your tools know *and* what only you do — into one plain-text timeline on your laptop, then writes your standup from it.
 
-![dayLog feature tour](docs/images/widget-demo.gif)
+![dayLog: logging a line, the standup being written, and the report opening](docs/images/widget-demo.gif)
 
 *The widget is macOS-only. Everything it's doing is the `dl` command underneath, so Linux and Windows get all of it from the terminal.*
+
+→ **[Watch the full tour](docs/images/widget-tour.gif)** (27s: auto-capture, gap detection, the timer, Week, Notes)
 
 ---
 
